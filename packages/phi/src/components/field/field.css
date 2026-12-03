@@ -18,10 +18,12 @@
   display: flex;
   flex-flow: row-reverse wrap;
   align-items: center;
+  justify-content: flex-end;
 }
 
-.phi-field--control-first > .phi-field__label {
-  flex: 1 1 auto;
+.phi-field--control-first:has(input[type="checkbox"], [role="switch"]) > .phi-field__label {
+  flex: 1 1 0%;
+  max-width: fit-content;
 }
 
 .phi-field__label {
@@ -38,6 +40,7 @@
 .phi-field__error,
 .phi-field__description {
   grid-column: 1 / -1;
+  flex-basis: 100%;
   margin: 0;
   font-size: 0.8125rem;
   line-height: 1.375;

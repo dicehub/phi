@@ -10,6 +10,7 @@ const props = withDefaults(
     breadcrumbHighlights?: CommandPaletteHighlightRange[][];
     breadcrumbs?: string[];
     description?: string;
+    descriptionHighlights?: CommandPaletteHighlightRange[];
     disabled?: boolean;
     external?: boolean;
     nonInteractive?: boolean;
@@ -60,7 +61,13 @@ const emit = defineEmits<{
           :text="title"
         />
         <span v-if="external" class="phi-command-palette-result-item__external" aria-hidden="true"></span>
-        <span v-if="description" class="phi-command-palette-result-item__description">{{ description }}</span>
+        <CommandPaletteHighlightedText
+          v-if="description && descriptionHighlights?.length"
+          class="phi-command-palette-result-item__description"
+          :highlights="descriptionHighlights"
+          :text="description"
+        />
+        <span v-else-if="description" class="phi-command-palette-result-item__description">{{ description }}</span>
       </span>
     </span>
     <span v-if="showArrow && !external && !nonInteractive" class="phi-command-palette-result-item__arrow" aria-hidden="true"></span>

@@ -51,8 +51,8 @@ const handleBackdropClick = (event: MouseEvent) => {
     :trap-focus="modal"
     @open-change="handleOpenChange"
   >
-    <Teleport to="body">
-      <div v-if="open" class="phi-command-palette-dialog">
+    <Teleport v-if="open" to="body">
+      <div class="phi-command-palette-dialog">
         <Dialog.Backdrop class="phi-command-palette-backdrop" @click="handleBackdropClick" />
         <Dialog.Positioner class="phi-command-palette-positioner">
           <Dialog.Content

@@ -57,6 +57,42 @@ test("keeps the named multi-input usable from the keyboard", async ({ page }) =>
   await page.keyboard.press("Escape");
 });
 
+test("anchors the menu and focus ring to the whole multiselect as chips wrap", async ({ page }) => {
+  const example = page.locator('[data-aria-example="multiple"]');
+  const control = example.locator(".phi-combobox-multi-control");
+  const input = example.getByRole("combobox");
+  const popup = example.getByRole("listbox");
+  await example.getByRole("button", { name: "Show validation error" }).click();
+  await control.evaluate((element) => {
+    element.style.width = "170px";
+    element.scrollIntoView({ block: "center" });
+  });
+  const initialHeight = (await control.boundingBox())!.height;
+  await control.click({ position: { x: 3, y: 12 } });
+  await expect(input).toBeFocused();
+  await expect(input).toHaveCSS("outline-style", "none");
+  await expect.poll(() => control.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return style.boxShadow.includes(style.borderColor);
+  })).toBe(true);
+
+  await waitForPopupAnimation(popup);
+  for (const fruit of ["Apple", "Banana", "Cherry"]) {
+    await popup.getByRole("option", { name: fruit, exact: true }).click();
+  }
+  const chips = control.locator(".phi-combobox-chip");
+  await expect(chips).toHaveCount(3);
+  const first = (await chips.first().boundingBox())!;
+  expect((await input.boundingBox())!.y).toBeLessThan(first.y);
+  expect((await chips.last().boundingBox())!.y).toBeGreaterThan(first.y);
+  expect((await control.boundingBox())!.height).toBeGreaterThan(initialHeight);
+  await expect.poll(async () => {
+    const [anchor, menu] = await Promise.all([control.boundingBox(), popup.boundingBox()]);
+    return anchor && menu && Math.abs(menu.x - anchor.x) < 2 && Math.abs(menu.width - anchor.width) < 2
+      && Math.abs(menu.y - anchor.y - anchor.height - 4) < 2;
+  }).toBe(true);
+});
+
 test("keeps standard value-trigger names, descriptions, and displayed selection", async ({ page }) => {
   const example = page.locator('[data-aria-example="value"]');
   const trigger = example.getByRole("button", { name: "Delivery fruit", exact: true });

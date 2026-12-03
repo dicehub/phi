@@ -3,7 +3,7 @@ import { ref } from "vue";
 import { Field } from "@dicehub/phi/components/field";
 import { Input } from "@dicehub/phi/components/input";
 
-type DemoVariant = "preview" | "description" | "error" | "optional" | "hide-label";
+type DemoVariant = "preview" | "description" | "error" | "optional" | "hide-label" | "control-first";
 
 withDefaults(
   defineProps<{
@@ -15,6 +15,7 @@ withDefaults(
 );
 
 const email = ref("");
+const consent = ref<boolean>();
 </script>
 
 <template>
@@ -46,6 +47,18 @@ const email = ref("");
       :required="false"
     >
       <Input id="field-demo-phone" placeholder="+1 (555) 000-0000" type="tel" />
+    </Field>
+
+    <Field
+      v-else-if="variant === 'control-first'"
+      id="field-demo-consent"
+      control-first
+      label="Accept the terms"
+      required
+      description="Required to continue."
+      :error="consent === false ? 'Please accept the terms.' : undefined"
+    >
+      <input id="field-demo-consent" v-model="consent" type="checkbox" required />
     </Field>
 
     <Field

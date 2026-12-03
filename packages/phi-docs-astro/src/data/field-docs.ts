@@ -67,6 +67,15 @@ import { Input } from "@dicehub/phi/components/input";
 
 export const fieldExamples = [
   {
+    id: "control-first",
+    title: "Control first",
+    description: "Click the checkbox or its label to toggle it. Helper and error text appear on a separate line.",
+    variant: "control-first",
+    code: `<Field id="consent" control-first label="Accept the terms" description="Required to continue." required>
+  <input id="consent" type="checkbox" required />
+</Field>`,
+  },
+  {
     id: "error-state",
     title: "Error State",
     description: "Use string or structured errors to mark the field invalid and render error text.",
@@ -96,7 +105,7 @@ export const fieldProps = [
   { name: "error", type: "string | { message: string; match?: FieldErrorMatch }", defaultValue: "-", description: "Validation error text." },
   { name: "required", type: "boolean", defaultValue: "-", description: "Marks the field required. `false` shows the optional marker." },
   { name: "labelTooltip", type: "string", defaultValue: "-", description: "Tooltip text displayed beside the label." },
-  { name: "controlFirst", type: "boolean", defaultValue: "false", description: "Places checkbox or switch controls before the label." },
+  { name: "controlFirst", type: "boolean", defaultValue: "false", description: "Places a checkbox or switch before its label. Only the label text and control activate it." },
   { name: "hideLabel", type: "boolean", defaultValue: "false", description: "Skips rendering the visible label." },
   { name: "disabled", type: "boolean", defaultValue: "false", description: "Marks the field disabled." },
   { name: "invalid", type: "boolean", defaultValue: "false", description: "Marks the field invalid even without an error message." },

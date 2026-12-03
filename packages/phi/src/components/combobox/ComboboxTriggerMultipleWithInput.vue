@@ -28,6 +28,12 @@ const ariaProps = computed(() => getComboboxAriaProps(props, phiCombobox.describ
 const resolvedSize = computed(() => props.size ?? phiCombobox.size.value);
 const selectedItems = computed(() => arkCombobox.value.selectedItems ?? phiCombobox.collection.value.findMany(arkCombobox.value.value ?? []));
 const itemToKey = (item: unknown) => phiCombobox.collection.value.getItemValue(item) ?? String(item ?? "");
+const handleContainerClick = (event: PointerEvent) => {
+  const api = arkCombobox.value;
+  if (event.defaultPrevented || api.disabled) return;
+  api.focus();
+  api.getInputProps().onClick?.(event);
+};
 </script>
 
 <template>
@@ -36,8 +42,9 @@ const itemToKey = (item: unknown) => phiCombobox.collection.value.getItemValue(i
     class="phi-combobox-multi-control"
     :class="[`phi-combobox-multi-control--${resolvedSize}`, `phi-combobox-multi-control--input-${inputSide}`]"
     :data-invalid="phiCombobox.invalid.value ? '' : undefined"
+    @click.self="handleContainerClick"
   >
-    <div class="phi-combobox-chip-list">
+    <div class="phi-combobox-chip-list" @click.self="handleContainerClick">
       <slot name="chip-list" :items="selectedItems">
         <ComboboxChip v-for="item in selectedItems" :key="itemToKey(item)" :item="item" />
       </slot>

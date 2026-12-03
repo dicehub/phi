@@ -2,6 +2,7 @@ export type NavLink = {
   label: string;
   href: string;
   description?: string;
+  searchName?: string;
   section?: string;
 };
 
@@ -15,6 +16,7 @@ export type DocsSearchKind = "block" | "chart" | "component" | "guide";
 
 export type DocsSearchItem = {
   description: string;
+  searchName?: string;
   href: string;
   id: string;
   kind: DocsSearchKind;
@@ -43,15 +45,22 @@ const hrefOverrides: Record<string, string> = {
   "Components:MenuBar": "/docs/components/menu-bar",
 };
 
-const grouped = (section: string, baseHref: string, labels: string[]): NavGroup => ({
+const grouped = (
+  section: string,
+  baseHref: string,
+  entries: (string | Pick<NavLink, "label" | "description" | "searchName">)[],
+): NavGroup => ({
   label: section,
   defaultOpen: true,
-  links: labels.map((label) => ({
-    label,
-    href: hrefOverrides[`${section}:${label}`] ?? (label === section ? baseHref : `${baseHref}/${slugify(label)}`),
-    description: `${label} documentation and examples.`,
-    section,
-  })),
+  links: entries.map((entry) => {
+    const link = typeof entry === "string" ? { label: entry } : entry;
+    return {
+      ...link,
+      href: hrefOverrides[`${section}:${link.label}`] ?? (link.label === section ? baseHref : `${baseHref}/${slugify(link.label)}`),
+      description: link.description ?? `${link.label} documentation and examples.`,
+      section,
+    };
+  }),
 });
 
 export const primaryNav: NavLink[] = [
@@ -116,7 +125,11 @@ export const navGroups: NavGroup[] = [
     "Tooltip",
   ]),
   grouped("Charts", "/docs/charts", ["Charts", "Colors", "Timeseries", "Maps", "Sankey", "Custom Chart"]),
-  grouped("Blocks", "/docs/blocks", ["Page Header", "Resource List", "Delete Resource"]),
+  grouped("Blocks", "/docs/blocks", [
+    { label: "Page Header", searchName: "PageHeader", description: "Page header with breadcrumbs, tabs, and actions." },
+    { label: "Resource List", searchName: "ResourceListPage", description: "Layout for resource list pages with an optional sticky sidebar." },
+    { label: "Delete Resource", searchName: "DeleteResource", description: "Confirmation dialog for deleting resources by typing the resource name." },
+  ]),
 ];
 
 const groupKind: Record<string, DocsSearchKind> = {
@@ -137,6 +150,7 @@ export const docsSearchItems: DocsSearchItem[] = [
   ...navGroups.flatMap((group) =>
     group.links.map((link) => ({
       description: link.description ?? `${link.label} documentation.`,
+      searchName: link.searchName,
       href: link.href,
       id: link.href,
       kind: groupKind[group.label] ?? "guide",
