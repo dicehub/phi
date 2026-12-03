@@ -383,6 +383,13 @@
   gap: 0.35rem;
   padding-top: 0.25rem;
   padding-bottom: 0.25rem;
+  cursor: text;
+}
+
+.phi-combobox-multi-control[data-invalid]:focus-within {
+  box-shadow:
+    0 0 0 1px var(--phi-danger, #b42318),
+    0 0 0 4px color-mix(in srgb, var(--phi-danger, #b42318) 16%, transparent);
 }
 
 .phi-combobox-chip-list {
@@ -394,9 +401,9 @@
   gap: 0.25rem;
 }
 
-.phi-combobox-multi-control--input-top .phi-combobox-chip-list {
-  flex-direction: column;
-  align-items: stretch;
+.phi-combobox-multi-control--input-top .phi-combobox-multi-input {
+  flex-basis: 100%;
+  order: -1;
 }
 
 .phi-combobox-chip {

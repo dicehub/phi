@@ -335,6 +335,7 @@ export const resultItemApiCode = `interface CommandPaletteResultItemProps<T> {
   titleHighlights?: [number, number][];
   breadcrumbHighlights?: [number, number][][];
   description?: string;
+  descriptionHighlights?: [number, number][];
   showArrow?: boolean; // default: true
   external?: boolean;
   nonInteractive?: boolean;

@@ -38,13 +38,14 @@ const scoreItem = (item: DocsSearchItem) => {
   if (!normalizedQuery.value) return 0;
 
   const label = item.label.toLowerCase();
+  const searchName = item.searchName?.toLowerCase();
   const section = item.section.toLowerCase();
   const description = item.description.toLowerCase();
   const href = item.href.toLowerCase();
-  const searchable = `${label} ${section} ${description} ${href}`;
+  const searchable = `${label} ${searchName ?? ""} ${section} ${description} ${href}`;
 
   if (!queryTerms.value.every((term) => searchable.includes(term))) return Number.POSITIVE_INFINITY;
-  if (label === normalizedQuery.value) return 0;
+  if (label === normalizedQuery.value || searchName === normalizedQuery.value) return 0;
   if (label.startsWith(normalizedQuery.value)) return 1;
   if (label.includes(normalizedQuery.value)) return 2;
   if (section.includes(normalizedQuery.value)) return 3;
@@ -76,10 +77,22 @@ const searchGroups = computed<SearchGroup[]>(() => {
 const getSelectableItems = (groups: unknown[]) =>
   (groups as SearchGroup[]).flatMap((group) => group.items);
 const itemToStringValue = (item: unknown) => (item as DocsSearchItem).label;
-const findHighlights = (text: string) => {
-  if (!normalizedQuery.value) return [];
-  const index = text.toLowerCase().indexOf(normalizedQuery.value);
-  return index === -1 ? [] : [[index, index + normalizedQuery.value.length - 1] as [number, number]];
+const findHighlights = (text: string, searchName?: string): [number, number][] => {
+  const phrase = normalizedQuery.value;
+  if (!phrase) return [];
+  if (searchName?.toLowerCase() === phrase) return [[0, text.length - 1]];
+
+  const lower = text.toLowerCase();
+  const terms = lower.includes(phrase) ? [phrase] : queryTerms.value;
+  const ranges: [number, number][] = [];
+  for (const term of terms) {
+    let start = lower.indexOf(term);
+    while (start !== -1) {
+      ranges.push([start, start + term.length - 1]);
+      start = lower.indexOf(term, start + 1);
+    }
+  }
+  return ranges;
 };
 
 const setOpen = (nextOpen: boolean) => {
@@ -88,6 +101,10 @@ const setOpen = (nextOpen: boolean) => {
 
 const openSearch = () => {
   open.value = true;
+};
+
+const closeSearch = () => {
+  open.value = false;
 };
 
 const handleDocumentClick = (event: MouseEvent) => {
@@ -131,12 +148,14 @@ watch(open, (isOpen) => {
 });
 
 onMounted(() => {
+  document.addEventListener("astro:before-swap", closeSearch);
   document.addEventListener("click", handleDocumentClick);
   document.addEventListener("keydown", handleDocumentKeydown);
   syncTriggers();
 });
 
 onBeforeUnmount(() => {
+  document.removeEventListener("astro:before-swap", closeSearch);
   document.removeEventListener("click", handleDocumentClick);
   document.removeEventListener("keydown", handleDocumentKeydown);
   document.querySelectorAll<HTMLElement>("[data-docs-search-open]").forEach((trigger) => {
@@ -170,9 +189,11 @@ onBeforeUnmount(() => {
               <CommandPalette.ResultItem
                 data-docs-search-result
                 :breadcrumbs="[(item as DocsSearchItem).section]"
+                :breadcrumb-highlights="[findHighlights((item as DocsSearchItem).section)]"
                 :description="(item as DocsSearchItem).description"
+                :description-highlights="findHighlights((item as DocsSearchItem).description)"
                 :title="(item as DocsSearchItem).label"
-                :title-highlights="findHighlights((item as DocsSearchItem).label)"
+                :title-highlights="findHighlights((item as DocsSearchItem).label, (item as DocsSearchItem).searchName)"
                 :value="item"
               >
                 <template #icon>

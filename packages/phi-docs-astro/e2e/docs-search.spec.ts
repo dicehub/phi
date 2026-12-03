@@ -93,6 +93,42 @@ test.describe("Docs search", () => {
     ).toBe(true);
   });
 
+  test("finds blocks by code name and opens the correct page", async ({ page }) => {
+    for (const [name, title, slug] of [
+      ["PageHeader", "Page Header", "page-header"],
+      ["resourcelistpage", "Resource List", "resource-list"],
+      ["DeleteResource", "Delete Resource", "delete-resource"],
+    ]) {
+      await expect(desktopTrigger(page)).toHaveAttribute("data-docs-search-ready", "true");
+      await desktopTrigger(page).click();
+      await input(page).fill(name);
+      await expect(results(page)).toHaveCount(1);
+      await expect(results(page).locator(".phi-command-palette-result-item__title mark")).toHaveText(title);
+      await input(page).press("Enter");
+      await expect(page).toHaveURL(new RegExp(`/docs/blocks/${slug}/?$`));
+      await expect(page.getByRole("heading", { name: title, exact: true, level: 1 })).toBeVisible();
+    }
+  });
+
+  test("matches words in block titles, descriptions, and the Blocks group", async ({ page }) => {
+    await page.keyboard.press("Control+k");
+    const result = results(page);
+    await input(page).fill("delete resources");
+    await expect(result).toHaveCount(1);
+    await expect(result.locator(".phi-command-palette-result-item__title mark")).toHaveText("Delete");
+    await expect(result.locator(".phi-command-palette-result-item__description mark")).toHaveText("resources");
+
+    await input(page).fill("delete block");
+    await expect(result).toHaveCount(1);
+    await expect(result.locator(".phi-command-palette-result-item__breadcrumb mark")).toHaveText("Block");
+    await expect(result.locator(".phi-command-palette-result-item__title mark")).toHaveText("Delete");
+
+    await input(page).fill("confirmation dialog");
+    await expect(result.locator(".phi-command-palette-result-item__description mark")).toHaveText("Confirmation dialog");
+    await input(page).fill("blocks");
+    await expect(result.locator(".phi-command-palette-result-item__title")).toHaveText(["Delete Resource", "Page Header", "Resource List"]);
+  });
+
   test("opens from the mobile drawer and closes the drawer", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload();

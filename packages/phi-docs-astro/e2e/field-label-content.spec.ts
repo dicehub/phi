@@ -1,5 +1,44 @@
 import { expect, test } from "@playwright/test";
 
+for (const dir of ["ltr", "rtl"] as const) {
+  test(`control-first Field limits the label hit area and puts feedback below it in ${dir}`, async ({ page }) => {
+    await page.goto("/docs/components/field");
+    const field = page.locator(".phi-field--control-first");
+    const checkbox = field.getByRole("checkbox", { name: "Accept the terms" });
+    const label = field.locator("label");
+    await expect(checkbox).toBeVisible();
+    await field.evaluate((element, direction) => element.setAttribute("dir", direction), dir);
+    await field.scrollIntoViewIfNeeded();
+
+    const row = (await field.boundingBox())!;
+    const control = (await checkbox.boundingBox())!;
+    const name = (await label.boundingBox())!;
+    const help = (await field.locator(".phi-field__description").boundingBox())!;
+    const gap = dir === "ltr" ? name.x - (control.x + control.width) : control.x - (name.x + name.width);
+    expect(gap).toBeGreaterThan(0);
+    expect(gap).toBeLessThan(16);
+    expect(help.y).toBeGreaterThanOrEqual(name.y + name.height);
+    expect(help.width).toBeCloseTo(row.width, 0);
+    const end = dir === "ltr" ? row.width - 4 : 4;
+    await field.click({ position: { x: end, y: name.y - row.y + name.height / 2 } });
+    await expect(checkbox).not.toBeChecked();
+    await label.click();
+    await expect(checkbox).toBeChecked();
+    await checkbox.uncheck();
+    const error = field.getByText("Please accept the terms.");
+    await expect(error).toBeVisible();
+    expect((await error.boundingBox())!.y).toBeGreaterThanOrEqual(name.y + name.height);
+    expect((await error.boundingBox())!.width).toBeCloseTo(row.width, 0);
+
+    await field.evaluate((element) => { element.style.width = "7rem"; });
+    const wrapped = (await label.boundingBox())!;
+    const beside = (await checkbox.boundingBox())!;
+    expect(wrapped.height).toBeGreaterThan(name.height);
+    expect(beside.y).toBeGreaterThanOrEqual(wrapped.y);
+    expect(beside.y + beside.height).toBeLessThanOrEqual(wrapped.y + wrapped.height);
+  });
+}
+
 for (const name of ["Field", "Input", "InputArea", "TagInput"]) {
   test(`${name} updates empty labels, optional indicators, and tooltips`, async ({ page }) => {
     const errors: string[] = [];

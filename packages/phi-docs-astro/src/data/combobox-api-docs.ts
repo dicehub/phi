@@ -67,6 +67,7 @@ export const apiGroups = [
     title: "Combobox.TriggerMultipleWithInput",
     id: "combobox-trigger-multiple-api",
     props: [
+      { name: "inputSide", type: '"right" | "top"', defaultValue: '"right"', description: "Places the search input beside or above the wrapping chips. The full control anchors the menu and shows the focus ring." },
       ...triggerAriaProps,
     ],
   },

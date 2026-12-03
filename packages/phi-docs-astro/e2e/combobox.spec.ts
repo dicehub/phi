@@ -202,7 +202,9 @@ test.describe("Combobox", () => {
     await expect(page.locator("#combobox-item-api + .docs-api-table tbody tr")).toHaveCount(2);
     await expect(page.locator("#combobox-trigger-input-api + .docs-api-table tbody tr")).toHaveCount(2);
     await expect(page.locator("#combobox-trigger-value-api + .docs-api-table tbody tr")).toHaveCount(5);
-    await expect(page.locator("#combobox-trigger-multiple-api + .docs-api-table tbody tr")).toHaveCount(3);
+    await expect(page.locator("#combobox-trigger-multiple-api + .docs-api-table tbody tr td:first-child code")).toHaveText([
+      "inputSide", "aria-label", "aria-labelledby", "aria-describedby",
+    ]);
     const contentApi = page.locator("#combobox-content-api + .docs-api-table");
 
     await expect(contentApi.locator("tbody tr")).toHaveCount(23);

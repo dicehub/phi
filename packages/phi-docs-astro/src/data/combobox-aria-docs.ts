@@ -8,6 +8,7 @@ const fruits = ["Apple", "Banana", "Cherry"];
   <p id="fruits-hint">Use the arrow keys to choose a fruit.</p>
   <Combobox :items="fruits" multiple description="You can choose more than one fruit.">
     <Combobox.TriggerMultipleWithInput
+      input-side="top"
       aria-labelledby="fruits-label"
       aria-describedby="fruits-hint"
       placeholder="Add a fruit"

@@ -22,6 +22,7 @@ const useExternalName = ref(false);
       >
         <Combobox.TriggerMultipleWithInput
           class="combobox-aria-demo__multi"
+          input-side="top"
           :aria-label="useExternalName ? undefined : 'Fruit selection'"
           :aria-labelledby="useExternalName ? 'combobox-aria-fruits-label' : undefined"
           aria-describedby="combobox-aria-fruits-hint"
