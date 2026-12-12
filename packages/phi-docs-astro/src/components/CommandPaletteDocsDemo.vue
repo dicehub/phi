@@ -103,6 +103,8 @@ const itemToTitle = (item: unknown) => (item as { title?: string }).title ?? "";
 const groupedOpen = ref(false);
 const groupedSearch = ref("");
 const groupedSelected = ref("");
+const selection = ref<HTMLElement | null>(null);
+const focusSelection = ref(false);
 const simpleOpen = ref(false);
 const simpleSearch = ref("");
 const loadingOpen = ref(false);
@@ -121,8 +123,13 @@ const filteredSearchResults = computed(() => filterItems(searchResults, resultSe
 
 const selectGroupedItem = (item: unknown) => {
   groupedSelected.value = itemToTitle(item);
+  focusSelection.value = true;
   groupedOpen.value = false;
-  groupedSearch.value = "";
+};
+
+const afterGroupedChange = (open: boolean) => {
+  if (open) focusSelection.value = false;
+  else groupedSearch.value = "";
 };
 
 const closeSimple = () => {
@@ -153,16 +160,18 @@ const openLoading = () => {
   <div class="command-palette-demo">
     <template v-if="variant === 'hero' || variant === 'grouped'">
       <Button @click="groupedOpen = true">Open Command Palette</Button>
-      <p v-if="groupedSelected" class="command-palette-demo__selected">
+      <p v-if="groupedSelected" ref="selection" tabindex="-1" class="command-palette-demo__selected">
         Last selected: <span>{{ groupedSelected }}</span>
       </p>
       <CommandPalette.Root
         v-model:open="groupedOpen"
         v-model:value="groupedSearch"
         :filter="false"
+        :final-focus-el="() => focusSelection ? selection : null"
         :get-selectable-items="getSelectableItems"
         :items="filteredGroups"
         :item-to-string-value="(group) => (group as CommandGroup).label"
+        @open-change-complete="afterGroupedChange"
         @select="selectGroupedItem"
       >
         <CommandPalette.Input placeholder="Type a command or search..." />

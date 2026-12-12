@@ -57,3 +57,4 @@ export type {
   UseListCollectionProps as UseAutocompleteCollectionProps,
 } from "@ark-ui/vue/combobox";
 export type { UseListCollectionReturn as UseAutocompleteCollectionReturn } from "@ark-ui/vue/collection";
+export type { ComboboxPositioningProps as AutocompleteContentProps } from "../combobox/combobox";

@@ -156,6 +156,8 @@ const heroValue = ref(["apple"]);
 const usageValue = ref(["banana"]);
 const sizeValue = ref(["apple"]);
 const sizeSearchValue = ref(["en"]);
+const languageTrigger = ref<{ $el: HTMLButtonElement }>();
+const languageInput = ref<{ $el: HTMLInputElement }>();
 const searchableValue = ref(["en"]);
 const placeholderValue = ref<string[]>([]);
 const customValue = ref(["en"]);
@@ -248,9 +250,12 @@ const visibleServerGroups = computed(() =>
     </div>
 
     <Combobox v-else-if="variant === 'searchable-inside'" v-model="searchableValue" :collection="languageCollection" class="combobox-demo__control">
-      <Combobox.TriggerValue placeholder="Select a language" />
-      <Combobox.Content>
-        <Combobox.Input placeholder="Search languages" />
+      <Combobox.TriggerValue ref="languageTrigger" tabindex="0" placeholder="Select a language" />
+      <Combobox.Content
+        :initial-focus-el="() => languageInput?.$el ?? null"
+        :final-focus-el="() => languageTrigger?.$el ?? null"
+      >
+        <Combobox.Input ref="languageInput" placeholder="Search languages" />
         <Combobox.Empty />
         <Combobox.List>
           <template #default="{ item }">
@@ -261,9 +266,12 @@ const visibleServerGroups = computed(() =>
     </Combobox>
 
     <Combobox v-else-if="variant === 'placeholder'" v-model="placeholderValue" :collection="languageCollection" class="combobox-demo__control">
-      <Combobox.TriggerValue placeholder="Select a language" />
-      <Combobox.Content>
-        <Combobox.Input placeholder="Search languages" />
+      <Combobox.TriggerValue ref="languageTrigger" tabindex="0" placeholder="Select a language" />
+      <Combobox.Content
+        :initial-focus-el="() => languageInput?.$el ?? null"
+        :final-focus-el="() => languageTrigger?.$el ?? null"
+      >
+        <Combobox.Input ref="languageInput" placeholder="Search languages" />
         <Combobox.Empty />
         <Combobox.List>
           <template #default="{ item }"><Combobox.Item :item="item">{{ item.emoji }} {{ item.label }}</Combobox.Item></template>

@@ -194,6 +194,7 @@
   opacity: 1;
 }
 
+.phi-switch__input,
 .phi-sr-only {
   position: absolute;
   width: 1px;

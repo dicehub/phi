@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { Button } from "@dicehub/phi/components/button";
+import { Checkbox } from "@dicehub/phi/components/checkbox";
+import { Radio } from "@dicehub/phi/components/radio";
 import { Switch } from "@dicehub/phi/components/switch";
 
 type DemoVariant =
@@ -13,6 +16,7 @@ type DemoVariant =
   | "sizes"
   | "custom-id"
   | "group"
+  | "form"
   | "legend-sr-only"
   | "legend-custom";
 
@@ -28,6 +32,7 @@ withDefaults(
 const checked = ref(false);
 const neutralChecked = ref(false);
 const customIdChecked = ref(false);
+const locked = ref(false);
 </script>
 
 <template>
@@ -68,6 +73,25 @@ const customIdChecked = ref(false);
       v-model:checked="customIdChecked"
       label="Custom ID"
     />
+
+    <div v-else-if="variant === 'form'" class="switch-demo__stack">
+      <Switch v-model:checked="locked" label="Lock settings" />
+      <Switch label="Enable alerts" name="alerts" value="yes" unchecked-value="no" form="alert-settings" required :read-only="locked" />
+      <Radio.Group legend="Delivery" name="delivery" form="alert-settings" required :read-only="locked">
+        <Radio.Item label="Immediate" value="now" />
+        <Radio.Item label="Daily" value="daily" />
+      </Radio.Group>
+      <form id="alert-settings" class="switch-demo__stack" @submit.prevent>
+        <Switch.Group>
+          <Switch.Legend>Alert types</Switch.Legend>
+          <Switch.Item label="Security" name="type" value="security" default-checked required :read-only="locked" />
+          <Switch.Item label="Billing" name="type" value="billing" :read-only="locked" />
+        </Switch.Group>
+        <Checkbox label="I agree" name="consent" unchecked-value="no" aria-describedby="alert-policy" required :read-only="locked" />
+        <small id="alert-policy">Consent is required for alerts.</small>
+        <Button type="reset" variant="secondary" :disabled="locked">Reset settings</Button>
+      </form>
+    </div>
 
     <Switch.Group
       v-else-if="variant === 'group'"

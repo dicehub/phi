@@ -1,5 +1,17 @@
 import { expect, test } from "@playwright/test";
 
+test("forwards input attributes and positions the popup from Autocomplete.Content", async ({ page }) => {
+  await page.goto("/docs/components/autocomplete");
+  const demo = page.locator("#preview");
+  const input = demo.getByRole("combobox", { name: "Search fruits" });
+  await expect(input).toHaveAttribute("name", "fruit");
+  await input.fill("blue");
+  await expect(demo.getByRole("option", { name: "Blueberry" })).toBeVisible();
+  await expect(demo.locator(".phi-autocomplete-positioner")).toHaveCSS("position", "fixed");
+  await expect(demo.locator(".phi-autocomplete-content")).not.toHaveAttribute("strategy");
+  await expect(demo.locator(".phi-autocomplete-content")).not.toHaveAttribute("gutter");
+});
+
 for (const mode of ["light", "dark"]) {
   test(`uses the tint highlight for Autocomplete keyboard and pointer selection in ${mode} mode`, async ({ page }) => {
     await page.goto("/docs/components/autocomplete");

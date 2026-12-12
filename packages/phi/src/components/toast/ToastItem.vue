@@ -72,7 +72,7 @@ const handleActionClick = (action: ToastAction, event: MouseEvent) => {
 
           <div class="phi-toast__copy">
             <p v-if="toast.title" class="phi-toast__title" data-toast-title>{{ toast.title }}</p>
-            <p v-if="toast.description" class="phi-toast__description">{{ toast.description }}</p>
+            <p v-if="toast.description" class="phi-toast__description" data-toast-description>{{ toast.description }}</p>
 
             <div v-if="toast.actions?.length" class="phi-toast__actions">
               <Button
@@ -81,7 +81,7 @@ const handleActionClick = (action: ToastAction, event: MouseEvent) => {
                 :aria-label="action.ariaLabel"
                 :disabled="action.disabled"
                 :variant="action.variant"
-                size="sm"
+                :size="action.size ?? 'sm'"
                 @click="handleActionClick(action, $event)"
               >
                 {{ getActionLabel(action) }}

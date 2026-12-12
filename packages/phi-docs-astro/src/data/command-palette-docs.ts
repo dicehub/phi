@@ -11,6 +11,8 @@ import { PhFolder, PhGear, PhHouse, PhMagnifyingGlass } from "@phosphor-icons/vu
 const open = ref(false);
 const search = ref("");
 const selectedItem = ref("");
+const selection = ref(null);
+const focusSelection = ref(false);
 
 const groups = [
   {
@@ -48,23 +50,30 @@ const getSelectableItems = (groups) => groups.flatMap((group) => group.items);
 
 const selectItem = (item) => {
   selectedItem.value = item.title;
+  focusSelection.value = true;
   open.value = false;
-  search.value = "";
+};
+
+const afterChange = (isOpen) => {
+  if (isOpen) focusSelection.value = false;
+  else search.value = "";
 };
 </script>
 
 <template>
   <div class="flex flex-col items-start gap-4">
     <Button @click="open = true">Open Command Palette</Button>
-    <p v-if="selectedItem">Last selected: {{ selectedItem }}</p>
+    <p v-if="selectedItem" ref="selection" tabindex="-1">Last selected: {{ selectedItem }}</p>
 
     <CommandPalette.Root
       v-model:open="open"
       v-model:value="search"
       :filter="false"
+      :final-focus-el="() => focusSelection ? selection : null"
       :get-selectable-items="getSelectableItems"
       :items="filteredGroups"
       :item-to-string-value="(group) => group.label"
+      @open-change-complete="afterChange"
       @select="selectItem"
     >
       <CommandPalette.Input placeholder="Type a command or search..." />
@@ -289,15 +298,15 @@ export const keyboardShortcuts = [
 
 export const componentParts = [
   { id: "command-palette-root", component: "CommandPalette.Root", description: "The main wrapper that combines Dialog and Panel. Manages open state and Combobox behavior." },
-  { id: "command-palette-dialog", component: "CommandPalette.Dialog", description: "Modal dialog wrapper. Use with Panel for swappable content, such as drill-down navigation." },
+  { id: "command-palette-dialog", component: "CommandPalette.Dialog", description: "Modal wrapper for Panel. Dialog and Root accept finalFocusEl to choose where focus returns after a command. Both emit openChangeComplete after the palette mounts or unmounts." },
   { id: "command-palette-panel", component: "CommandPalette.Panel", description: "Combobox panel without the dialog wrapper. Use inside Dialog when content can swap without remounting." },
-  { id: "command-palette-input", component: "CommandPalette.Input", description: "Search input field with autofocus and keyboard handling." },
+  { id: "command-palette-input", component: "CommandPalette.Input", description: "Search field with autofocus. While an input method editor (IME) composes text, the palette skips shortcuts and the input’s keydown handler." },
   { id: "command-palette-list", component: "CommandPalette.List", description: "Scrollable container for results." },
   { id: "command-palette-results", component: "CommandPalette.Results", description: "Slot iterator for items or groups." },
   { id: "command-palette-group", component: "CommandPalette.Group", description: "Category grouping container." },
   { id: "command-palette-group-label", component: "CommandPalette.GroupLabel", description: "Section header text within a group." },
   { id: "command-palette-items", component: "CommandPalette.Items", description: "Slot iterator for items within a group." },
-  { id: "command-palette-item", component: "CommandPalette.Item", description: "Basic selectable item." },
+  { id: "command-palette-item", component: "CommandPalette.Item", description: "Selectable item. Item and ResultItem use --phi-fill to highlight the active row in both themes." },
   { id: "command-palette-result-item", component: "CommandPalette.ResultItem", description: "Rich item with breadcrumbs, icons, and text highlighting." },
   { id: "command-palette-highlighted-text", component: "CommandPalette.HighlightedText", description: "Renders text with highlighted portions based on match indices." },
   { id: "command-palette-empty", component: "CommandPalette.Empty", description: "Empty state when no results match." },
@@ -308,6 +317,7 @@ export const componentParts = [
 export const rootApiCode = `interface CommandPaletteRootProps<TGroup, TItem = TGroup> {
   // Dialog state
   open?: boolean;
+  finalFocusEl?: () => HTMLElement | null;
   defaultValue?: string;
   value?: string;
 
@@ -322,6 +332,7 @@ type CommandPaletteRootEmits<TItem> = {
   "update:open": [open: boolean];
   "update:value": [value: string];
   openChange: [open: boolean];
+  openChangeComplete: [open: boolean];
   valueChange: [value: string];
   select: [item: TItem, options: { newTab: boolean }];
   itemHighlighted: [item: TItem | undefined, details: { index: number; reason: string }];

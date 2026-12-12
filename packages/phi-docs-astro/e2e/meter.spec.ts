@@ -64,8 +64,10 @@ test.describe("Meter", () => {
 
     await expect(examples.locator(".docs-component-example")).toHaveCount(5);
     await expect(customValue.locator(".phi-meter__value")).toHaveText("750 / 1,000");
+    await expect(customValue.getByRole("meter", { name: "API requests" })).toHaveAttribute("aria-valuenow", "75");
     await expect(customValue.locator(".phi-meter")).toHaveAttribute("aria-valuetext", "750 / 1,000");
     await expect(hiddenValue.locator(".phi-meter__value")).toHaveCount(0);
+    await expect(hiddenValue.getByRole("meter", { name: "Progress" })).toHaveAttribute("aria-valuenow", "40");
     await expect(fullMeter.locator(".phi-meter__value")).toHaveText("100%");
     await expect.poll(() => indicatorRatio(page, "#full-meter + p + .docs-component-example .phi-meter")).toBe(100);
     await expect(lowValue.locator(".phi-meter__value")).toHaveText("15%");

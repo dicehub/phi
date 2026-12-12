@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, useAttrs, useSlots } from "vue";
+import { computed, useAttrs, useSlots } from "vue";
+import { useSwitchControl, type SwitchFormProps } from "./switch-control";
 import { Label } from "../label";
 import {
   SWITCH_DEFAULT_VARIANTS,
@@ -13,16 +14,13 @@ import {
 defineOptions({ inheritAttrs: false });
 
 const props = withDefaults(
-  defineProps<{
+  defineProps<SwitchFormProps & {
     ariaLabel?: string;
-    checked?: boolean;
     className?: string;
     controlFirst?: boolean;
-    disabled?: boolean;
     id?: string;
     label?: string;
     labelTooltip?: string;
-    required?: boolean;
     size?: SwitchSize;
     transitioning?: boolean;
     variant?: SwitchVariant;
@@ -50,15 +48,14 @@ const emit = defineEmits<{
 
 const attrs = useAttrs();
 const slots = useSlots();
-const internalChecked = ref(false);
+const { control, input, inputAttrs, currentChecked, dataState, toggle } = useSwitchControl(props, emit);
+defineExpose({ input });
 
 const resolvedSize = computed(() => (isSwitchSize(props.size) ? props.size : SWITCH_DEFAULT_VARIANTS.size));
 const resolvedVariant = computed(() =>
   isSwitchVariant(props.variant) ? props.variant : SWITCH_DEFAULT_VARIANTS.variant,
 );
-const currentChecked = computed(() => props.checked ?? internalChecked.value);
 const hasLabel = computed(() => Boolean(props.label || slots.default || slots.label));
-const dataState = computed(() => (currentChecked.value ? "checked" : "unchecked"));
 const rootClass = computed(() => attrs.class);
 const buttonAttrs = computed(() => {
   const { class: _class, ...rest } = attrs;
@@ -71,26 +68,11 @@ const accessibleLabel = computed(() => {
   if (props.ariaLabel) return props.ariaLabel;
   return props.label ?? "Switch";
 });
-
-const setChecked = (checked: boolean, event: Event) => {
-  if (props.disabled) return;
-
-  if (props.checked === undefined) {
-    internalChecked.value = checked;
-  }
-
-  emit("update:checked", checked);
-  emit("checkedChange", { checked, event });
-};
-
-const toggle = (event: Event) => {
-  setChecked(!currentChecked.value, event);
-};
 </script>
 
 <template>
   <span
-    v-if="hasLabel"
+    v-if="hasLabel || name !== undefined || form !== undefined || required"
     class="phi-switch-field"
     :class="[
       rootClass,
@@ -103,6 +85,7 @@ const toggle = (event: Event) => {
     data-phi-part="field"
   >
     <button
+      ref="control"
       v-bind="buttonAttrs"
       :id="id"
       type="button"
@@ -112,6 +95,8 @@ const toggle = (event: Event) => {
       :aria-busy="transitioning || undefined"
       :aria-checked="currentChecked"
       :aria-label="accessibleLabel"
+      :aria-readonly="readOnly || undefined"
+      :aria-required="required || undefined"
       :data-size="resolvedSize"
       :data-state="dataState"
       :data-variant="resolvedVariant"
@@ -122,17 +107,27 @@ const toggle = (event: Event) => {
     >
       <span class="phi-switch__thumb" data-phi-part="thumb" />
     </button>
-    <span class="phi-switch-field__label" @click="toggle">
+    <span v-if="hasLabel" class="phi-switch-field__label" @click="toggle">
       <Label as-content :show-optional="required === false" :tooltip="labelTooltip">
         <slot name="label">
           <slot>{{ label }}</slot>
         </slot>
       </Label>
     </span>
+    <input ref="input" v-bind="inputAttrs" />
+    <input
+      v-if="uncheckedValue !== undefined && !currentChecked"
+      type="hidden"
+      :name="name"
+      :value="uncheckedValue"
+      :form="form"
+      :disabled="disabled"
+    />
   </span>
 
   <button
     v-else
+    ref="control"
     v-bind="buttonAttrs"
     :id="id"
     type="button"
@@ -142,6 +137,8 @@ const toggle = (event: Event) => {
     :aria-busy="transitioning || undefined"
     :aria-checked="currentChecked"
     :aria-label="accessibleLabel"
+    :aria-readonly="readOnly || undefined"
+    :aria-required="required || undefined"
     :data-size="resolvedSize"
     :data-state="dataState"
     :data-variant="resolvedVariant"

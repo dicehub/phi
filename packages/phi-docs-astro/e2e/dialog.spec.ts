@@ -66,6 +66,9 @@ test.describe("Dialog", () => {
     await basic.getByRole("button", { name: "Click me" }).click();
     const dialog = page.getByRole("dialog", { name: "Modal Title" });
     await expect(dialog).toBeVisible();
+    if (await page.evaluate(() => CSS.supports("text-wrap-style", "pretty"))) {
+      await expect(dialog.locator(".phi-dialog-title")).toHaveCSS("text-wrap-style", "pretty");
+    }
     await expect(dialog).toContainText("Lorem ipsum");
     await expect(openDialog(page)).toHaveClass(/phi-dialog-content--base/);
 

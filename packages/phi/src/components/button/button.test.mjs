@@ -1,6 +1,17 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { disabledTitleAttrs } from "./button.ts";
+
+test("disabled titles preserve names and descriptions without repeating visible text", () => {
+  const label = [{ children: "Publish" }];
+  assert.deepEqual(disabledTitleAttrs("Publish", {}), { "aria-label": "Publish" });
+  assert.deepEqual(disabledTitleAttrs("Publish", {}, label), {});
+  assert.deepEqual(disabledTitleAttrs("Publish", { "aria-label": "Publish" }), {});
+  assert.deepEqual(disabledTitleAttrs("Requires access", {}, label), { "aria-description": "Requires access" });
+  assert.deepEqual(disabledTitleAttrs("Requires access", { "aria-describedby": "help" }, label), {});
+  assert.deepEqual(disabledTitleAttrs("Requires access", { "aria-description": "Grant access" }, label), {});
+});
 
 test("renders Button title content through Phi Tooltip", async () => {
   const [button, styles] = await Promise.all([

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, useSlots, watch } from "vue";
+import { computed, ref, shallowRef, useSlots, watch } from "vue";
+import { mergeComboboxPositioning, type ComboboxPositioningOptions } from "../combobox/combobox";
 import {
   Combobox,
   createListCollection,
@@ -34,7 +35,7 @@ const props = withDefaults(
     items?: unknown[];
     label?: string;
     placeholder?: string;
-    positioning?: Record<string, unknown>;
+    positioning?: ComboboxPositioningOptions;
     showOnEmpty?: boolean;
     showTrigger?: boolean;
     size?: AutocompleteSize;
@@ -109,8 +110,12 @@ const defaultCollection = computed(() =>
 const activeCollection = computed(() => props.collection ?? defaultCollection.value);
 const hasCustomContent = computed(() => Boolean(slots.default));
 
+const contentPositioning = shallowRef<ComboboxPositioningOptions>();
+const resolvedPositioning = computed(() => mergeComboboxPositioning(props.positioning, contentPositioning.value));
+
 provideAutocompleteContext({
   collection: activeCollection,
+  contentPositioning,
 });
 
 const handleInputValueChange = (details: ComboboxInputValueChangeDetails) => {
@@ -135,7 +140,7 @@ watch(
     :collection="activeCollection"
     :default-input-value="defaultInputValue"
     :input-value="inputValue"
-    :positioning="positioning"
+    :positioning="resolvedPositioning"
     v-bind="$attrs"
     @input-value-change="handleInputValueChange"
   >

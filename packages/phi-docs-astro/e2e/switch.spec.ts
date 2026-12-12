@@ -57,6 +57,7 @@ test.describe("Switch", () => {
       "Sizes",
       "Custom ID",
       "Switch Group",
+      "Form Values",
       "Visually Hidden Legend",
       "Custom Legend Styling",
       "API Reference",
@@ -80,7 +81,7 @@ test.describe("Switch", () => {
     const srOnly = exampleById(page, "visually-hidden-legend");
     const customLegend = exampleById(page, "custom-legend-styling");
 
-    await expect(examples.locator(".docs-component-example")).toHaveCount(11);
+    await expect(examples.locator(".docs-component-example")).toHaveCount(12);
     await expect(offState.getByRole("switch", { name: "Switch" })).toHaveAttribute("aria-checked", "false");
     await expect(onState.getByRole("switch", { name: "Switch" })).toHaveAttribute("aria-checked", "true");
     await expect(disabled.getByRole("switch", { name: "Disabled" })).toBeDisabled();

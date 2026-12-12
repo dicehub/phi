@@ -107,13 +107,13 @@ export const meterProps = [
     name: "label*",
     type: "string",
     defaultValue: "-",
-    description: "Visible label text associated with the meter.",
+    description: "Visible text and accessible name of the meter.",
   },
   {
     name: "showValue",
     type: "boolean",
     defaultValue: "true",
-    description: "Whether to display the percentage value next to the label.",
+    description: "Show the percentage next to the label. The numeric value stays available to screen readers when hidden.",
   },
   {
     name: "trackClassName",

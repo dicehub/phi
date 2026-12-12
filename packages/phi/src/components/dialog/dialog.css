@@ -70,6 +70,7 @@
   font-weight: 650;
   letter-spacing: 0;
   line-height: 1.2;
+  text-wrap: pretty;
 }
 
 .phi-dialog-description {

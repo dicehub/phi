@@ -88,8 +88,8 @@ const serverCollection = computed(() =>
       class="autocomplete-demo__control"
       :items="fruits"
     >
-      <Autocomplete.InputGroup placeholder="Search fruits..." aria-label="Search fruits" />
-      <Autocomplete.Content>
+      <Autocomplete.InputGroup name="fruit" placeholder="Search fruits..." aria-label="Search fruits" />
+      <Autocomplete.Content strategy="fixed" :gutter="8">
         <Autocomplete.Empty>No fruit suggestions.</Autocomplete.Empty>
         <Autocomplete.List>
           <template #default="{ item }">

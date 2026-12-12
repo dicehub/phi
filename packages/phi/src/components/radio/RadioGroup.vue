@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
+import { useChoiceReset } from "../../utils/choice-reset";
 import { provideRadioGroupContext } from "./radio-context";
 import { ChoiceGroupContent } from "../../utils/choice-group";
 import RadioLegend from "./RadioLegend.vue";
@@ -25,11 +26,14 @@ const props = withDefaults(
     description?: string;
     disabled?: boolean;
     error?: string;
+    form?: string;
     invalid?: boolean;
     legend?: string;
     modelValue?: RadioValue;
     name?: string;
     orientation?: RadioOrientation;
+    readOnly?: boolean;
+    required?: boolean;
     value?: RadioValue;
   }>(),
   {
@@ -49,6 +53,8 @@ const emit = defineEmits<{
 }>();
 
 const generatedName = createRadioGroupName();
+const fieldset = ref<HTMLFieldSetElement | null>(null);
+const controlled = computed(() => props.modelValue !== undefined || props.value !== undefined);
 const internalValue = ref<RadioValue | undefined>(props.defaultValue);
 const selectedValue = computed(() => props.modelValue ?? props.value ?? internalValue.value);
 const resolvedName = computed(() => props.name ?? generatedName);
@@ -60,16 +66,41 @@ const resolvedOrientation = computed(() =>
 );
 const isInvalid = computed(() => props.invalid || Boolean(props.error));
 
-const setValue = (value: RadioValue, event: Event) => {
-  if (props.disabled) return undefined;
+watch([fieldset, () => props.form], () => {
+  if (!props.form || !props.required || selectedValue.value !== undefined) return;
+  const first = fieldset.value?.querySelector<HTMLInputElement>(".phi-radio__input");
+  // Firefox can cache a valid empty group if the external form mounts after
+  // these radios. Recalculate native validity once the form owns the inputs.
+  if (first?.form && !first.validity.valueMissing) {
+    first.required = false;
+    first.required = true;
+  }
+}, { flush: "post" });
 
-  if (props.modelValue === undefined && props.value === undefined) {
+// Native changes and resets can alter the DOM even if a controlled model
+// stays unchanged. Restore the typed selection after Vue updates the items.
+const syncInputs = () => {
+  for (const input of fieldset.value?.querySelectorAll<HTMLInputElement>(".phi-radio__input") ?? []) {
+    input.checked = input.parentElement?.dataset.state === "checked";
+  }
+};
+
+useChoiceReset(fieldset, () => {
+  if (!controlled.value) internalValue.value = props.defaultValue;
+  nextTick(syncInputs);
+});
+
+const setValue = (value: RadioValue, event: Event) => {
+  if (props.disabled || props.readOnly) return undefined;
+
+  if (!controlled.value) {
     internalValue.value = value;
   }
 
   const details = { value, event };
   emit("update:modelValue", value);
   emit("valueChange", value, details);
+  if (controlled.value) nextTick(syncInputs);
   return details;
 };
 
@@ -77,15 +108,19 @@ provideRadioGroupContext({
   appearance: resolvedAppearance,
   controlPosition: computed(() => props.controlPosition),
   disabled: computed(() => props.disabled),
+  form: computed(() => props.form),
   isSelected: (value: RadioValue) => Object.is(selectedValue.value, value),
   name: resolvedName,
   orientation: resolvedOrientation,
+  readOnly: computed(() => props.readOnly),
+  required: computed(() => props.required),
   setValue,
 });
 </script>
 
 <template>
   <fieldset
+    ref="fieldset"
     v-bind="$attrs"
     class="phi-radio-group"
     :class="[
@@ -99,7 +134,11 @@ provideRadioGroupContext({
     :data-orientation="resolvedOrientation"
     :data-appearance="resolvedAppearance"
     :disabled="disabled"
+    :form="form"
     :aria-invalid="isInvalid ? 'true' : undefined"
+    :role="readOnly ? 'radiogroup' : undefined"
+    :aria-readonly="readOnly || undefined"
+    :aria-required="(readOnly && required) || undefined"
   >
     <ChoiceGroupContent :legend="legend" :legend-component="RadioLegend" class-prefix="phi-radio-group">
       <slot />

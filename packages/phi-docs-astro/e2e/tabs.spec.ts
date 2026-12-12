@@ -66,7 +66,7 @@ test.describe("Tabs", () => {
     await expect(underline.getByRole("tab")).toHaveText(["Tab 1", "Tab 2", "Tab 3"]);
     await expect(segmented.getByRole("tab", { name: "Tab 1" })).toHaveAttribute("aria-selected", "true");
     await expect(underline.getByRole("tab", { name: "Tab 1" })).toHaveAttribute("aria-selected", "true");
-    await expect.poll(() => box(segmented)).toMatchObject({ height: 36 });
+    await expect.poll(() => box(segmented)).toMatchObject({ height: 32 });
     await expect.poll(() => box(underline)).toMatchObject({ height: 30 });
     await expect(preview.locator(".phi-tabs__indicator--segmented").first()).toHaveCSS(
       "background-color",
@@ -109,7 +109,7 @@ test.describe("Tabs", () => {
     await expect(page.locator("#examples .docs-component-example")).toHaveCount(5);
     await expect(segmented.locator(".phi-tabs")).toHaveAttribute("data-variant", "segmented");
     await expect(underline.locator(".phi-tabs")).toHaveAttribute("data-variant", "underline");
-    await expect.poll(() => box(small.getByRole("tablist").first())).toMatchObject({ height: 26 });
+    await expect.poll(() => box(small.getByRole("tablist").first())).toMatchObject({ height: 22 });
     await expect.poll(() => box(small.getByRole("tablist").nth(1))).toMatchObject({ height: 26 });
     await expect.poll(() => smallRoots.evaluateAll((roots) => new Set(roots.map((root) => root.id)).size)).toBe(2);
     await expectIndicatorToTrackTab(underline.locator(".phi-tabs"), "Tab 3");

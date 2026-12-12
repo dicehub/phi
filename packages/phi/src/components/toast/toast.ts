@@ -1,6 +1,6 @@
 import { inject, markRaw, provide, readonly, shallowRef } from "vue";
 import type { Component, InjectionKey, ShallowRef } from "vue";
-import type { ButtonVariant } from "../button/button";
+import type { ButtonSize, ButtonVariant } from "../button/button";
 
 export const TOAST_VARIANTS = ["default", "success", "error", "warning", "info"] as const;
 export const TOAST_DEFAULT_TIMEOUT = 5000;
@@ -17,6 +17,7 @@ export type ToastAction = {
   disabled?: boolean;
   label?: string;
   onClick?: (event: MouseEvent) => void;
+  size?: ButtonSize;
   variant?: ButtonVariant;
 };
 
@@ -76,11 +77,11 @@ export const PHI_TOAST_VARIANTS = {
   },
   title: {
     classes: "phi-toast__title",
-    description: "Toast title with primary text color",
+    description: "Heading in the toast status color",
   },
   description: {
     classes: "phi-toast__description",
-    description: "Toast description with muted text color",
+    description: "Secondary text in the toast status color",
   },
   close: {
     classes: "phi-toast__close",
@@ -118,6 +119,7 @@ export const PHI_TOAST_STYLING = {
   container: {
     width: 300,
     padding: 16,
+    paddingY: 12,
     borderRadius: 8,
     background: "bg-phi-base",
     border: "ring-[0.3px] ring-phi-hairline",
@@ -126,11 +128,11 @@ export const PHI_TOAST_STYLING = {
   },
   title: {
     fontSize: 16,
-    fontWeight: 500,
+    fontWeight: 600,
     color: "text-color-surface",
   },
   description: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: 400,
     color: "text-color-muted",
   },

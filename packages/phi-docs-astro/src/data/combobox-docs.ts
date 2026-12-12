@@ -155,6 +155,8 @@ import { ref } from "vue";
 import { Combobox, createComboboxCollection } from "@dicehub/phi/components/combobox";
 
 const value = ref(["en"]);
+const languageTrigger = ref(null);
+const languageInput = ref(null);
 const languages = [
   { emoji: "🇬🇧", label: "English", value: "en" },
   { emoji: "🇫🇷", label: "French", value: "fr" },
@@ -170,9 +172,12 @@ const collection = createComboboxCollection({
 
 <template>
   <Combobox v-model="value" :collection="collection">
-    <Combobox.TriggerValue placeholder="Select a language" />
-    <Combobox.Content>
-      <Combobox.Input placeholder="Search languages" />
+    <Combobox.TriggerValue ref="languageTrigger" tabindex="0" placeholder="Select a language" />
+    <Combobox.Content
+      :initial-focus-el="() => languageInput?.$el ?? null"
+      :final-focus-el="() => languageTrigger?.$el ?? null"
+    >
+      <Combobox.Input ref="languageInput" placeholder="Search languages" />
       <Combobox.Empty />
       <Combobox.List>
         <template #default="{ item }">

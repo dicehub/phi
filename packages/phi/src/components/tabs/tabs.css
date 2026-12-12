@@ -27,24 +27,23 @@
   --phi-tabs-overflow-surface: var(--phi-tint, #f4f6f9);
   width: max-content;
   max-width: 100%;
-  border-radius: 0.5rem;
+  height: 2rem;
+  border-radius: 0.375rem;
   box-shadow: 0 0 0 1px var(--phi-hairline, rgba(16, 24, 40, 0.08));
+}
+
+.phi-tabs--segmented.phi-tabs--sm {
+  height: 1.375rem;
+  border-radius: 0.25rem;
 }
 
 .phi-tabs__background {
   position: absolute;
-  inset-inline: 0;
-  top: 50%;
+  inset: 0;
   z-index: 0;
-  height: 2.25rem;
-  border-radius: 0.5rem;
+  border-radius: inherit;
   background: var(--phi-tint, #f4f6f9);
-  transform: translateY(-50%);
-}
-
-.phi-tabs--sm .phi-tabs__background {
-  height: 1.625rem;
-  border-radius: 0.375rem;
+  pointer-events: none;
 }
 
 .phi-tabs__list {
@@ -65,9 +64,12 @@
 }
 
 .phi-tabs__list--segmented {
-  border-radius: 0.5rem;
-  background: var(--phi-tint, #f4f6f9);
-  padding-inline: 0.125rem;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.phi-tabs__list--segmented:not([data-overflowing]) {
+  overflow: visible;
 }
 
 .phi-tabs__list::-webkit-scrollbar {
@@ -78,15 +80,6 @@
   gap: 1rem;
   border-bottom: 1px solid var(--phi-hairline, rgba(16, 24, 40, 0.08));
   padding-bottom: 0.5rem;
-}
-
-.phi-tabs__list--base.phi-tabs__list--segmented {
-  height: 2.25rem;
-}
-
-.phi-tabs__list--sm.phi-tabs__list--segmented {
-  height: 1.625rem;
-  border-radius: 0.375rem;
 }
 
 .phi-tabs__list--base.phi-tabs__list--underline {
@@ -129,10 +122,6 @@
   line-height: 1rem;
 }
 
-.phi-tabs__tab--segmented {
-  margin-block: 0.125rem;
-}
-
 .phi-tabs__tab--segmented.phi-tabs__tab--base {
   border-radius: 0.375rem;
   padding-inline: 0.625rem;
@@ -153,11 +142,11 @@
   padding: 0.625rem 0.375rem;
 }
 
-.phi-tabs__tab:hover {
+.phi-tabs__tab:hover:not([data-disabled]) {
   color: var(--phi-default, #17191f);
 }
 
-.phi-tabs__tab--underline:hover {
+.phi-tabs__tab--underline:hover:not([data-disabled]) {
   background: var(--phi-tint, #f4f6f9);
 }
 
@@ -210,6 +199,7 @@
   width: 2rem;
   align-items: center;
   border: 0;
+  border-radius: inherit;
   margin: 0;
   color: var(--phi-subtle, #6c7480);
   cursor: pointer;
@@ -305,18 +295,14 @@
 }
 
 .phi-tabs__indicator--segmented {
-  top: var(--top, 0.125rem);
+  top: var(--top, 0);
   width: var(--width, 0);
-  height: var(--height, calc(100% - 0.25rem));
-  border-radius: 0.375rem;
+  height: var(--height, 100%);
+  border-radius: inherit;
   background: var(--phi-base, #ffffff);
   box-shadow:
     0 1px 2px rgba(16, 24, 40, 0.08),
     0 0 0 1px var(--phi-line, #e3e6eb);
-}
-
-.phi-tabs__indicator--segmented.phi-tabs__indicator--sm {
-  border-radius: 0.25rem;
 }
 
 .phi-tabs__indicator--underline {
@@ -328,6 +314,12 @@
 }
 
 .phi-tabs__list--segmented[data-overflowing] {
+  /* Extend the scroll viewport beyond the track to keep the indicator shadow visible. */
+  top: -0.25rem;
+  box-sizing: border-box;
+  height: calc(100% + 0.5rem);
+  margin-inline: -0.125rem;
+  padding: 0.25rem 0.125rem;
   mask-image:
     linear-gradient(
       var(--phi-tabs-start-fade),

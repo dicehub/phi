@@ -207,9 +207,11 @@ test.describe("Combobox", () => {
     ]);
     const contentApi = page.locator("#combobox-content-api + .docs-api-table");
 
-    await expect(contentApi.locator("tbody tr")).toHaveCount(23);
+    await expect(contentApi.locator("tbody tr")).toHaveCount(25);
     await expect(contentApi.locator("tbody tr td:first-child code")).toHaveText([
       "class",
+      "initialFocusEl",
+      "finalFocusEl",
       "arrowPadding",
       "boundary",
       "fitViewport",

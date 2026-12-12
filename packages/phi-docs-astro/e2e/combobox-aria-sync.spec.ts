@@ -65,7 +65,8 @@ test("anchors the menu and focus ring to the whole multiselect as chips wrap", a
   await example.getByRole("button", { name: "Show validation error" }).click();
   await control.evaluate((element) => {
     element.style.width = "170px";
-    element.scrollIntoView({ block: "center" });
+    // Let Ark measure the centered control before it chooses above or below.
+    element.scrollIntoView({ block: "center", behavior: "instant" });
   });
   const initialHeight = (await control.boundingBox())!.height;
   await control.click({ position: { x: 3, y: 12 } });
@@ -105,6 +106,53 @@ test("keeps standard value-trigger names, descriptions, and displayed selection"
   await expect(trigger).toContainText("Banana");
   await expect(trigger).toHaveAccessibleName("Delivery fruit");
   await expect(trigger).toHaveAttribute("aria-describedby", "combobox-aria-value-hint combobox-aria-value-description");
+});
+
+test("focuses the popup search and returns to the value trigger on Escape or selection", async ({ page }) => {
+  const example = page.locator(".combobox-demo--searchable-inside");
+  const trigger = example.locator(".phi-combobox-value-trigger");
+  const search = example.getByPlaceholder("Search languages");
+  await expect(trigger).not.toBeFocused();
+  await trigger.press("Enter");
+  await expect(search).toBeFocused();
+  await search.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(search).toBeHidden();
+
+  await trigger.click();
+  await expect(search).toBeFocused();
+  await search.fill("germ");
+  await example.getByRole("option", { name: /German/ }).click();
+  await expect(trigger).toContainText("German");
+  await expect(trigger).toBeFocused();
+});
+
+test("keeps focus outside the popup after Tab and outside clicks", async ({ page }) => {
+  const example = page.locator(".combobox-demo--searchable-inside");
+  const trigger = example.locator(".phi-combobox-value-trigger");
+  const search = example.getByPlaceholder("Search languages");
+  // Give all three engines the same next tab stop without relying on the docs controls.
+  await example.evaluate((element) => {
+    const field = document.createElement("input");
+    field.setAttribute("aria-label", "Next field");
+    field.style.cssText = "position: fixed; top: 100px; left: 30%; width: 60px; z-index: 9999";
+    element.after(field);
+  });
+  const next = page.getByRole("textbox", { name: "Next field" });
+  for (const action of ["tab", "click"]) {
+    await trigger.click();
+    await expect(search).toBeFocused();
+    if (action === "tab") {
+      // Scrollable lists can be an extra tab stop. Keep only one option.
+      await search.fill("germ");
+      await expect(example.getByRole("option")).toHaveCount(1);
+      await search.press("Tab");
+    } else {
+      await next.click();
+    }
+    await expect(search).toBeHidden();
+    await expect(next).toBeFocused();
+  }
 });
 
 test("forwards external names and combined descriptions through a custom value trigger", async ({ page }) => {

@@ -31,6 +31,9 @@ test("exposes toast variant metadata", () => {
   assert.equal(TOAST_DEFAULT_TIMEOUT, 5000);
   assert.equal(PHI_TOAST_VARIANTS.variant.success.icon, "check-circle");
   assert.equal(PHI_TOAST_STYLING.container.width, 300);
+  assert.equal(PHI_TOAST_STYLING.container.paddingY, 12);
+  assert.equal(PHI_TOAST_STYLING.title.fontWeight, 600);
+  assert.equal(PHI_TOAST_STYLING.description.fontSize, 14);
   assert.equal(isToastVariant("warning"), true);
   assert.equal(isToastVariant("alert"), false);
   assert.equal(resolveToastVariant("info"), "info");

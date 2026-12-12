@@ -141,6 +141,8 @@ test.describe("Button", () => {
     await expect(iconOnly).toHaveAttribute("aria-label", "Add item");
     await expect(iconOnly).not.toHaveAttribute("title");
     await expect(explicitlyLabelled).toHaveAttribute("aria-label", "Create item");
+    await expect(disabled).toHaveAccessibleDescription("You need edit access to create a Worker");
+    await expect(loading).toHaveAccessibleDescription("Worker creation is in progress");
     await expect(disabled).toBeDisabled();
     await expect(loading).toBeDisabled();
     await expect(loading).toHaveAttribute("aria-busy", "true");
@@ -180,6 +182,7 @@ test.describe("Button", () => {
 
     await expect(enabled).not.toHaveAttribute("title");
     await expect(disabled).not.toHaveAttribute("title");
+    await expect(disabled).toHaveAccessibleDescription("You need access to open this destination");
     await expect(disabled).toBeDisabled();
     await expect(disabledTrigger).toHaveClass(/phi-button-tooltip-trigger/);
     await expect(disabledTrigger).toHaveAttribute("tabindex", "0");

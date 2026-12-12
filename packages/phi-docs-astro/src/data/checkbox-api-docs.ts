@@ -8,6 +8,12 @@ export const checkboxProps = [
   { name: "indeterminate", type: "boolean", defaultValue: "-", description: "Compatibility prop that renders the mixed state." },
   { name: "disabled", type: "boolean", defaultValue: "-", description: "Disables pointer and keyboard interaction." },
   { name: "name", type: "string", defaultValue: "-", description: "Native checkbox name for form submission." },
+  { name: "form", type: "string", defaultValue: "-", description: "ID of the form that owns this checkbox." },
+  { name: "value", type: "string", defaultValue: '"on"', description: "Value to submit when checked." },
+  { name: "uncheckedValue", type: "string", defaultValue: "-", description: "Value to submit when unchecked or mixed. Omit to skip this field." },
+  { name: "readOnly", type: "boolean", defaultValue: "false", description: "Prevents changes and keeps the value in form submissions." },
+  { name: "aria-describedby", type: "string", defaultValue: "-", description: "IDs of elements that describe the native input." },
+  { name: "ref.input", type: "HTMLInputElement | null", defaultValue: "-", description: "Native checkbox exposed on the component ref." },
   { name: "required", type: "boolean", defaultValue: "-", description: "Marks the checkbox as required. False displays the optional marker, which LocaleProvider can translate." },
 ];
 

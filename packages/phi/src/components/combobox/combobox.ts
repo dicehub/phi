@@ -2,7 +2,7 @@ import type { PositioningOptions } from "@zag-js/popper";
 
 export type ComboboxPositioningOptions = PositioningOptions;
 
-export type ComboboxContentProps = {
+export type ComboboxPositioningProps = {
   arrowPadding?: PositioningOptions["arrowPadding"];
   boundary?: PositioningOptions["boundary"];
   fitViewport?: PositioningOptions["fitViewport"];
@@ -27,6 +27,25 @@ export type ComboboxContentProps = {
   updatePosition?: PositioningOptions["updatePosition"];
 };
 
+export type ComboboxContentProps = ComboboxPositioningProps & {
+  initialFocusEl?: () => HTMLElement | null;
+  finalFocusEl?: () => HTMLElement | null;
+};
+
+// Vue casts absent Boolean props to false. Preserve the root's positioning
+// unless the caller explicitly overrides a setting on Content.
+export const COMBOBOX_POSITIONING_DEFAULTS = {
+  fitViewport: undefined,
+  flip: undefined,
+  hideWhenDetached: undefined,
+  listeners: undefined,
+  overlap: undefined,
+  restoreStyles: undefined,
+  sameWidth: undefined,
+  sizeMiddleware: undefined,
+  slide: undefined,
+} satisfies ComboboxPositioningProps;
+
 export const COMBOBOX_POSITIONING_KEYS = [
   "arrowPadding",
   "boundary",
@@ -50,15 +69,15 @@ export const COMBOBOX_POSITIONING_KEYS = [
   "slide",
   "strategy",
   "updatePosition",
-] as const satisfies readonly (keyof ComboboxContentProps)[];
+] as const satisfies readonly (keyof ComboboxPositioningProps)[];
 
 type AssertNoKeys<T extends never> = T;
 type MissingContentPositioningKeys = Exclude<
   keyof PositioningOptions,
-  keyof ComboboxContentProps
+  keyof ComboboxPositioningProps
 >;
 type ExtraContentPositioningKeys = Exclude<
-  keyof ComboboxContentProps,
+  keyof ComboboxPositioningProps,
   keyof PositioningOptions
 >;
 
@@ -68,7 +87,7 @@ type ComboboxContentPositioningCoverage = [
 ];
 
 export function getComboboxContentPositioning(
-  props: ComboboxContentProps,
+  props: ComboboxPositioningProps,
 ): ComboboxPositioningOptions {
   const positioning: Record<string, unknown> = {};
 

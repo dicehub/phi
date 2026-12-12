@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useSlots } from "vue";
+import { computed, ref, useSlots } from "vue";
 import { useRadioGroupContext } from "./radio-context";
 import {
   RADIO_DEFAULT_VARIANTS,
@@ -36,6 +36,8 @@ const emit = defineEmits<{
 
 const slots = useSlots();
 const groupContext = useRadioGroupContext();
+const input = ref<HTMLInputElement | null>(null);
+defineExpose({ input });
 const resolvedAppearance = computed(() => {
   if (groupContext?.appearance.value === "segmented") return "segmented";
   if (isRadioItemAppearance(props.appearance)) return props.appearance;
@@ -51,6 +53,7 @@ const effectiveControlPosition = computed(() =>
   groupContext?.controlPosition.value ?? (isCard.value ? "end" : "start"),
 );
 const isDisabled = computed(() => props.disabled ?? groupContext?.disabled.value);
+const readOnly = computed(() => groupContext?.readOnly.value);
 const isSelected = computed(() => groupContext?.isSelected(props.value) ?? false);
 const resolvedName = computed(() => props.name ?? groupContext?.name.value);
 const hasLabel = computed(() => Boolean(props.label || slots.default || slots.label));
@@ -59,7 +62,7 @@ const stringValue = computed(() => String(props.value));
 
 const handleChange = (event: Event) => {
   const target = event.target as HTMLInputElement;
-  if (!target.checked || isDisabled.value) return;
+  if (!target.checked || isDisabled.value || readOnly.value) return;
 
   const details = groupContext?.setValue(props.value, event) ?? { value: props.value, event };
   emit("valueChange", props.value, details);
@@ -84,12 +87,17 @@ const handleChange = (event: Event) => {
     :data-state="isSelected ? 'checked' : 'unchecked'"
   >
     <input
+      ref="input"
       class="phi-radio__input"
       type="radio"
       :checked="isSelected"
       :disabled="isDisabled"
+      :form="groupContext?.form.value"
       :name="resolvedName"
+      :required="groupContext?.required.value"
       :value="stringValue"
+      @click="readOnly && $event.preventDefault()"
+      @keydown.left.right.up.down="readOnly && $event.preventDefault()"
       @change="handleChange"
     />
     <span v-if="!isSegmented" class="phi-radio__control" :data-state="isSelected ? 'checked' : 'unchecked'" aria-hidden="true">

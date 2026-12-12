@@ -355,7 +355,8 @@ const props = [
             Use the <code>title</code> prop to show a tooltip for icon-only, disabled, or loading
             buttons, or whenever extra context helps explain the action. For a Button without text,
             the title also becomes its accessible label unless <code>aria-label</code> or
-            <code>aria-labelledby</code> is present.
+            <code>aria-labelledby</code> is present. For disabled and loading buttons, a distinct
+            title also supplies an accessible description unless you provide one.
           </p>
           <div class="docs-component-example">
             <div class="docs-component-preview docs-component-preview--button"><ButtonDocsDemo client:only="vue" variant="title" /></div>

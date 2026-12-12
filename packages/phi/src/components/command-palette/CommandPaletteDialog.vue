@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Dialog } from "@ark-ui/vue/dialog";
+import { watch } from "vue";
+import { Dialog, type DialogRootProps } from "@ark-ui/vue/dialog";
 
 defineOptions({ inheritAttrs: false });
 
@@ -8,6 +9,7 @@ const props = withDefaults(
     ariaLabel?: string;
     closeOnEscape?: boolean;
     closeOnInteractOutside?: boolean;
+    finalFocusEl?: DialogRootProps["finalFocusEl"];
     modal?: boolean;
     open?: boolean;
   }>(),
@@ -23,8 +25,12 @@ const props = withDefaults(
 const emit = defineEmits<{
   backdropClick: [event: MouseEvent];
   openChange: [open: boolean];
+  openChangeComplete: [open: boolean];
   "update:open": [open: boolean];
 }>();
+
+// The palette mounts and unmounts without a transition.
+watch(() => props.open, (open) => emit("openChangeComplete", open), { flush: "post" });
 
 const setOpen = (open: boolean) => {
   emit("update:open", open);
@@ -45,6 +51,7 @@ const handleBackdropClick = (event: MouseEvent) => {
   <Dialog.Root
     :close-on-escape="closeOnEscape"
     :close-on-interact-outside="closeOnInteractOutside"
+    :final-focus-el="finalFocusEl"
     :modal="modal"
     :open="open"
     :prevent-scroll="modal"
