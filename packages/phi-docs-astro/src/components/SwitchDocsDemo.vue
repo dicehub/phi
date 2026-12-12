@@ -77,7 +77,7 @@ const locked = ref(false);
     <div v-else-if="variant === 'form'" class="switch-demo__stack">
       <Switch v-model:checked="locked" label="Lock settings" />
       <Switch label="Enable alerts" name="alerts" value="yes" unchecked-value="no" form="alert-settings" required :read-only="locked" />
-      <Radio.Group legend="Delivery" name="delivery" form="alert-settings" required :read-only="locked">
+      <Radio.Group role="radiogroup" legend="Delivery" name="delivery" form="alert-settings" required :read-only="locked">
         <Radio.Item label="Immediate" value="now" />
         <Radio.Item label="Daily" value="daily" />
       </Radio.Group>

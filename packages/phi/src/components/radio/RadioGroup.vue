@@ -65,6 +65,11 @@ const resolvedOrientation = computed(() =>
   resolvedAppearance.value === "segmented" ? "horizontal" : isRadioOrientation(props.orientation) ? props.orientation : "vertical",
 );
 const isInvalid = computed(() => props.invalid || Boolean(props.error));
+const readOnlyAttrs = computed(() => props.readOnly ? {
+  role: "radiogroup" as const,
+  "aria-readonly": true,
+  ...(props.required && { "aria-required": true }),
+} : {});
 
 watch([fieldset, () => props.form], () => {
   if (!props.form || !props.required || selectedValue.value !== undefined) return;
@@ -121,7 +126,7 @@ provideRadioGroupContext({
 <template>
   <fieldset
     ref="fieldset"
-    v-bind="$attrs"
+    v-bind="{ ...$attrs, ...readOnlyAttrs }"
     class="phi-radio-group"
     :class="[
       `phi-radio-group--${resolvedOrientation}`,
@@ -136,9 +141,6 @@ provideRadioGroupContext({
     :disabled="disabled"
     :form="form"
     :aria-invalid="isInvalid ? 'true' : undefined"
-    :role="readOnly ? 'radiogroup' : undefined"
-    :aria-readonly="readOnly || undefined"
-    :aria-required="(readOnly && required) || undefined"
   >
     <ChoiceGroupContent :legend="legend" :legend-component="RadioLegend" class-prefix="phi-radio-group">
       <slot />

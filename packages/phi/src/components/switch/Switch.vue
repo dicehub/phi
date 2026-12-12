@@ -57,11 +57,15 @@ const resolvedVariant = computed(() =>
 );
 const hasLabel = computed(() => Boolean(props.label || slots.default || slots.label));
 const rootClass = computed(() => attrs.class);
-const buttonAttrs = computed(() => {
+const buttonAttrs = () => {
   const { class: _class, ...rest } = attrs;
 
-  return rest;
-});
+  return {
+    ...rest,
+    ...(props.readOnly && { "aria-readonly": true }),
+    ...(props.required && { "aria-required": true }),
+  };
+};
 const accessibleLabel = computed(() => {
   const attrLabel = attrs["aria-label"];
   if (typeof attrLabel === "string") return attrLabel;
@@ -86,7 +90,7 @@ const accessibleLabel = computed(() => {
   >
     <button
       ref="control"
-      v-bind="buttonAttrs"
+      v-bind="buttonAttrs()"
       :id="id"
       type="button"
       role="switch"
@@ -95,8 +99,6 @@ const accessibleLabel = computed(() => {
       :aria-busy="transitioning || undefined"
       :aria-checked="currentChecked"
       :aria-label="accessibleLabel"
-      :aria-readonly="readOnly || undefined"
-      :aria-required="required || undefined"
       :data-size="resolvedSize"
       :data-state="dataState"
       :data-variant="resolvedVariant"
@@ -128,7 +130,7 @@ const accessibleLabel = computed(() => {
   <button
     v-else
     ref="control"
-    v-bind="buttonAttrs"
+    v-bind="buttonAttrs()"
     :id="id"
     type="button"
     role="switch"
@@ -137,8 +139,6 @@ const accessibleLabel = computed(() => {
     :aria-busy="transitioning || undefined"
     :aria-checked="currentChecked"
     :aria-label="accessibleLabel"
-    :aria-readonly="readOnly || undefined"
-    :aria-required="required || undefined"
     :data-size="resolvedSize"
     :data-state="dataState"
     :data-variant="resolvedVariant"

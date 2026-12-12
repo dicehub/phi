@@ -17,6 +17,7 @@ test("validates external controls and switch items, then restores defaults on re
   const security = demo.getByRole("switch", { name: "Security" });
   const consent = demo.getByRole("checkbox", { name: "I agree" });
   const defaults = [["alerts", "no"], ["type", "security"], ["consent", "no"]];
+  await expect(demo.getByRole("radiogroup", { name: "Delivery" })).toBeVisible();
   await expect(demo.getByRole("group", { name: "Alert types" }).locator(":scope > legend")).toHaveText("Alert types");
   await expect(consent).toHaveAccessibleDescription("Consent is required for alerts.");
   expect(await entries(page)).toEqual(defaults);

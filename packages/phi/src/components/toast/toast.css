@@ -178,6 +178,14 @@
 
 .phi-toast:not(.phi-toast--default) .phi-toast__actions > .phi-button--primary {
   --phi-accent: var(--phi-toast-accent);
+  --phi-accent-contrast: #0a0a0a;
+}
+
+@supports (color: contrast-color(red)) {
+  .phi-toast:not(.phi-toast--default) .phi-toast__actions > .phi-button--primary {
+    /* Match the text to the midpoint of the button's accent gradient. */
+    --phi-accent-contrast: contrast-color(color-mix(in oklch, var(--phi-toast-accent), white 8%));
+  }
 }
 
 .phi-toast:not(.phi-toast--default) .phi-toast__actions > .phi-button--secondary {

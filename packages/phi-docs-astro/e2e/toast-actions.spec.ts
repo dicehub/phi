@@ -36,6 +36,26 @@ for (const mode of ["light", "dark"]) {
       if (variant === "default") {
         await expect(description).not.toHaveCSS("color", colors.title);
       } else {
+        // Check the label against the middle of the primary button's gradient.
+        const contrast = await primary.evaluate((button) => {
+          const ctx = document.createElement("canvas").getContext("2d")!;
+          function luminance(color: string) {
+            ctx.fillStyle = color;
+            ctx.fillRect(0, 0, 1, 1);
+            const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data, (channel) => {
+              const v = channel / 255;
+              return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+            });
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          }
+          const style = getComputedStyle(button);
+          const start = style.getPropertyValue("--phi-button-emphasis-gradient-start");
+          const end = style.getPropertyValue("--phi-button-emphasis-gradient-end");
+          const bg = luminance(`color-mix(in oklch, ${start}, ${end})`);
+          const fg = luminance(style.color);
+          return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+        });
+        expect(contrast, variant).toBeGreaterThanOrEqual(4.5);
         await expect(description).toHaveCSS("color", colors.title);
         await expect(secondary).toHaveCSS("color", colors.title);
         await expect(toast.locator("[data-toast-icon]")).toHaveCSS("color", colors.title);
