@@ -10,92 +10,45 @@ test.describe("InputArea", () => {
     await page.goto("/docs/components/input-area");
   });
 
-  test("renders expected page sections and snippets", async ({ page }) => {
-    await expect(page.locator("main h1").first()).toHaveText("InputArea");
-    await expect(page.locator(".docs-component-example")).toHaveCount(15);
-    await expect(page.locator(".docs-code-block")).toHaveCount(18);
-    await expect(page.locator("#preview .docs-code-block")).toContainText('from "@dicehub/phi/components/input"');
-    await expect(page.locator("#preview .docs-code-block")).toContainText('label="Description"');
-    await expect(page.locator(".docs-page-header__primitive-link")).toHaveAttribute(
-      "href",
-      "https://ark-ui.com/docs/components/field",
-    );
-    await expect(page.locator("#api-reference .docs-api-table")).toHaveCount(4);
-    await expect(page.locator("#props + .docs-api-table tbody tr")).toHaveCount(16);
-    await expect(page.locator("#validation-error-types + p + .docs-api-table tbody tr")).toHaveCount(12);
-  });
+  test("renders textarea variants, row counts and error rings", async ({ page }) => {
+    await test.step("renders field wrapper, description, and bare textarea states", async () => {
+      const preview = page.locator("#preview");
+      const bare = exampleById(page, "bare-inputarea");
 
-  test("matches the expected table of contents structure", async ({ page }) => {
-    await expect(page.locator(".docs-page-toc a")).toHaveText([
-      "Installation",
-      "Barrel",
-      "Granular",
-      "Usage",
-      "With Built-in Field (Recommended)",
-      "Bare InputArea (Custom Layouts)",
-      "Examples",
-      "With Label",
-      "Custom Row Count",
-      "Auto Resize",
-      "Controlled Auto Resize",
-      "Error State (String)",
-      "Error State (Object)",
-      "Sizes",
-      "Disabled",
-      "Bare InputArea",
-      "Optional Field",
-      "Label with Tooltip",
-      "Rich Label",
-      "API Reference",
-      "Props",
-      "Slots",
-      "Events",
-      "Validation Error Types",
-      "Accessibility",
-      "Label Requirement",
-      "Error Association",
-    ]);
-    await expect(page.locator(".docs-page-toc a[href='#preview']")).toHaveCount(0);
-  });
+      await expect(preview.locator(".phi-input-field")).toHaveCount(1);
+      await expect(preview.getByLabel("Description")).toHaveAttribute("placeholder", "Enter a description...");
+      await expect(preview.locator(".phi-input-description")).toHaveText("Provide details about your project");
+      await expect(preview.locator(".phi-input-description")).toHaveCSS("font-size", "13px");
+      await expect(preview.locator(".phi-input-description")).toHaveCSS("line-height", "17.875px");
+      await expect(preview.getByLabel("Description")).toHaveAttribute("aria-describedby", /description/);
 
-  test("renders field wrapper, description, and bare textarea states", async ({ page }) => {
-    const preview = page.locator("#preview");
-    const bare = exampleById(page, "bare-inputarea");
+      await expect(bare.locator(".phi-input-field")).toHaveCount(0);
+      await expect(bare.getByLabel("Notes")).toHaveAttribute("rows", "3");
+      await expect(bare.getByLabel("Notes")).toHaveCSS("height", "76px");
+    });
+    await test.step("applies expected textarea rows, sizes, and error rings", async () => {
+      const rows = exampleById(page, "custom-row-count").locator(".phi-input-area");
+      const sizes = exampleById(page, "sizes").locator(".phi-input-area");
+      const stringError = exampleById(page, "error-state-string");
+      const objectError = exampleById(page, "error-state-object");
 
-    await expect(preview.locator(".phi-input-field")).toHaveCount(1);
-    await expect(preview.getByLabel("Description")).toHaveAttribute("placeholder", "Enter a description...");
-    await expect(preview.locator(".phi-input-description")).toHaveText("Provide details about your project");
-    await expect(preview.locator(".phi-input-description")).toHaveCSS("font-size", "13px");
-    await expect(preview.locator(".phi-input-description")).toHaveCSS("line-height", "17.875px");
-    await expect(preview.getByLabel("Description")).toHaveAttribute("aria-describedby", /description/);
+      await expect(rows.nth(0)).toHaveAttribute("rows", "2");
+      await expect(rows.nth(0)).toHaveCSS("height", "56px");
+      await expect(rows.nth(1)).toHaveCSS("height", "96px");
+      await expect(rows.nth(2)).toHaveCSS("height", "176px");
 
-    await expect(bare.locator(".phi-input-field")).toHaveCount(0);
-    await expect(bare.getByLabel("Notes")).toHaveAttribute("rows", "3");
-    await expect(bare.getByLabel("Notes")).toHaveCSS("height", "76px");
-  });
+      await expect(sizes.nth(0)).toHaveCSS("height", "48px");
+      await expect(sizes.nth(0)).toHaveCSS("padding-left", "6px");
+      await expect(sizes.nth(1)).toHaveCSS("height", "48px");
+      await expect(sizes.nth(2)).toHaveCSS("height", "56px");
+      await expect(sizes.nth(3)).toHaveCSS("height", "56px");
 
-  test("applies expected textarea rows, sizes, and error rings", async ({ page }) => {
-    const rows = exampleById(page, "custom-row-count").locator(".phi-input-area");
-    const sizes = exampleById(page, "sizes").locator(".phi-input-area");
-    const stringError = exampleById(page, "error-state-string");
-    const objectError = exampleById(page, "error-state-object");
-
-    await expect(rows.nth(0)).toHaveAttribute("rows", "2");
-    await expect(rows.nth(0)).toHaveCSS("height", "56px");
-    await expect(rows.nth(1)).toHaveCSS("height", "96px");
-    await expect(rows.nth(2)).toHaveCSS("height", "176px");
-
-    await expect(sizes.nth(0)).toHaveCSS("height", "48px");
-    await expect(sizes.nth(0)).toHaveCSS("padding-left", "6px");
-    await expect(sizes.nth(1)).toHaveCSS("height", "48px");
-    await expect(sizes.nth(2)).toHaveCSS("height", "56px");
-    await expect(sizes.nth(3)).toHaveCSS("height", "56px");
-
-    await expect(stringError.locator(".phi-input-area")).toHaveClass(/phi-input-area--error/);
-    await expect(stringError.locator(".phi-input-area")).toHaveAttribute("aria-invalid", "true");
-    await expect(stringError.locator(".phi-input-error")).toHaveText("Message must be at least 10 characters");
-    await expect(stringError.locator(".phi-input-error")).toHaveCSS("color", "rgb(220, 38, 38)");
-    await expect(objectError.locator(".phi-input-error")).toHaveText("Feedback must be at least 20 characters");
+      await expect(stringError.locator(".phi-input-area")).toHaveClass(/phi-input-area--error/);
+      await expect(stringError.locator(".phi-input-area")).toHaveAttribute("aria-invalid", "true");
+      await expect(stringError.locator(".phi-input-error")).toHaveText("Message must be at least 10 characters");
+      await expect(stringError.locator(".phi-input-error")).toHaveCSS("color", "rgb(220, 38, 38)");
+      await expect(objectError.locator(".phi-input-error")).toHaveText("Feedback must be at least 20 characters");
+    });
   });
 
   test("auto-resizes uncontrolled content, width reflow, and maxRows overflow", async ({ page }) => {

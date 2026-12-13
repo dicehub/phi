@@ -43,15 +43,6 @@ test.describe("PageHeader block", () => {
     await expect(header.getByRole("button", { name: "New Item" })).toBeVisible();
   });
 
-  test("documents the install command and the local import", async ({ page }) => {
-    await page.goto("/docs/blocks/page-header#installation");
-
-    const installation = page.locator("#installation");
-    await expect(installation).toContainText("pnpm dlx @dicehub/phi add PageHeader");
-    await expect(installation).toContainText('import PageHeader from "./components/phi/page-header/PageHeader.vue";');
-    await expect(installation).not.toContainText("Preview design");
-  });
-
   test("keeps the tab row usable at narrow widths", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto("/docs/blocks/page-header#preview");

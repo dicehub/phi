@@ -68,67 +68,58 @@ test("a padded dialog stays within the viewport without a host box-sizing reset"
   expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
 });
 
+const examples = [
+  { label: "Long dialog", role: "dialog" },
+  { label: "Long alert", role: "alertdialog" },
+  { label: "Layered dialog", role: "dialog" },
+] as const;
+
 for (const viewport of viewports) {
-  for (const example of [
-    { label: "Long dialog", role: "dialog" },
-    { label: "Long alert", role: "alertdialog" },
-  ] as const) {
-    test(`${example.label} scrolls to its final action at ${viewport.width}x${viewport.height}`, async ({ page }) => {
-      await page.setViewportSize(viewport);
-      await loadDialogDocs(page);
-      const trigger = page.getByRole("button", { name: example.label, exact: true });
-      await trigger.click();
-      const dialog = page.getByRole(example.role, { name: example.label, exact: true });
-      await expect(dialog).toBeVisible();
-      if (example.role === "alertdialog") {
-        await expect(dialog.getByRole("button", { name: "Close", exact: true })).toHaveCount(0);
-        await expect(dialog.getByRole("button", { name: "Cancel", exact: true })).toHaveCount(1);
-      }
-      await finishMotion(dialog);
-
-      const metrics = await panelMetrics(dialog);
-      expect(metrics.top).toBe(viewport.top);
-      expect(metrics.bottom).toBeLessThanOrEqual(viewport.height - 15);
-      expect(metrics.left).toBeGreaterThanOrEqual(15);
-      expect(metrics.right).toBeLessThanOrEqual(viewport.width - 15);
-      expect(metrics.scrollHeight).toBeGreaterThan(900);
-      expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
-      expect(metrics.overflowX).toBe("hidden");
-      expect(metrics.overflowY).toBe("auto");
-      expect(metrics.overscrollY).toBe("contain");
-
-      const documentScroll = await page.evaluate(() => window.scrollY);
-      await wheelToBottom(page, dialog);
-      const save = dialog.getByRole("button", { name: "Save settings" });
-      await expect.poll(async () => (await save.boundingBox())?.y ?? Infinity).toBeLessThan(viewport.height - 36);
-      await expect(save).toBeInViewport({ ratio: 1 });
-      expect(Math.abs(await page.evaluate(() => window.scrollY) - documentScroll)).toBeLessThanOrEqual(1);
-      await save.click();
-      await expect(dialog).toHaveCount(0);
-      await expect(trigger).toBeFocused();
-    });
-  }
-
-  test(`LayerCard sections keep their height at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+  test(`Long dialogs scroll to their final action at ${viewport.width}x${viewport.height}`, { tag: "@smoke" }, async ({ page }) => {
     await page.setViewportSize(viewport);
     await loadDialogDocs(page);
-    const trigger = page.getByRole("button", { name: "Layered dialog", exact: true });
-    await trigger.click();
-    const dialog = page.getByRole("dialog", { name: "Layered dialog", exact: true });
-    await expect(dialog).toBeVisible();
-    await finishMotion(dialog);
+    for (const example of examples) {
+      await test.step(example.label, async () => {
+        const trigger = page.getByRole("button", { name: example.label, exact: true });
+        await trigger.click();
+        const dialog = page.getByRole(example.role, { name: example.label, exact: true });
+        await expect(dialog).toBeVisible();
+        if (example.role === "alertdialog") {
+          await expect(dialog.getByRole("button", { name: "Close", exact: true })).toHaveCount(0);
+          await expect(dialog.getByRole("button", { name: "Cancel", exact: true })).toHaveCount(1);
+        }
+        await finishMotion(dialog);
 
-    expect((await panelMetrics(dialog)).bottom).toBeLessThanOrEqual(viewport.height - 15);
-    const primary = dialog.locator(".phi-layer-card__primary");
-    expect((await primary.boundingBox())?.height).toBeGreaterThan(900);
-    expect((await panelMetrics(dialog)).scrollHeight).toBeGreaterThan(900);
+        const metrics = await panelMetrics(dialog);
+        expect(metrics.scrollHeight).toBeGreaterThan(900);
+        if (example.label === "Layered dialog") {
+          expect(metrics.bottom).toBeLessThanOrEqual(viewport.height - 15);
+          const primary = dialog.locator(".phi-layer-card__primary");
+          expect((await primary.boundingBox())?.height).toBeGreaterThan(900);
+        } else {
+          expect(metrics.top).toBe(viewport.top);
+          expect(metrics.bottom).toBeCloseTo(viewport.height - 16, 0);
+          expect(metrics.left).toBeGreaterThanOrEqual(15);
+          expect(metrics.right).toBeLessThanOrEqual(viewport.width - 15);
+          expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
+          expect(metrics.overflowX).toBe("hidden");
+          expect(metrics.overflowY).toBe("auto");
+          expect(metrics.overscrollY).toBe("contain");
+        }
 
-    await wheelToBottom(page, dialog);
-    const save = dialog.getByRole("button", { name: "Save settings" });
-    await expect(save).toBeInViewport({ ratio: 1 });
-    await save.click();
-    await expect(dialog).toHaveCount(0);
-    await expect(trigger).toBeFocused();
+        const documentScroll = await page.evaluate(() => window.scrollY);
+        await wheelToBottom(page, dialog);
+        const save = dialog.getByRole("button", { name: "Save settings" });
+        if (example.label !== "Layered dialog") {
+          await expect.poll(async () => (await save.boundingBox())?.y ?? Infinity).toBeLessThan(viewport.height - 36);
+        }
+        await expect(save).toBeInViewport({ ratio: 1 });
+        expect(Math.abs(await page.evaluate(() => window.scrollY) - documentScroll)).toBeLessThanOrEqual(1);
+        await save.click();
+        await expect(dialog).toHaveCount(0);
+        await expect(trigger).toBeFocused();
+      });
+    }
   });
 
   test(`a short dialog adjusts to a smaller viewport at width ${viewport.width}`, async ({ page }) => {

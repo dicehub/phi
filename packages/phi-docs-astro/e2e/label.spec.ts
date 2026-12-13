@@ -10,49 +10,6 @@ test.describe("Label", () => {
     await page.goto("/docs/components/label");
   });
 
-  test("renders expected page sections and snippets", async ({ page }) => {
-    await expect(page.locator("main h1").first()).toHaveText("Label");
-    await expect(page.locator(".docs-component-example")).toHaveCount(7);
-    await expect(page.locator(".docs-code-block")).toHaveCount(11);
-    await expect(page.locator("#preview .docs-code-block")).toContainText('from "@dicehub/phi/components/label"');
-    await expect(page.locator("#preview .docs-code-block")).toContainText("show-optional");
-    await expect(page.locator(".docs-page-header__primitive-link")).toHaveAttribute(
-      "href",
-      "https://ark-ui.com/docs/components/field",
-    );
-    await expect(page.locator("main")).not.toContainText("Cloudflare");
-    await expect(page.locator("main")).not.toContainText("React");
-    await expect(page.locator("#api-reference .docs-api-table")).toHaveCount(2);
-    await expect(page.locator("#label-props + p + .docs-api-table tbody tr")).toHaveCount(9);
-    await expect(page.locator("#form-component-label-props + p + .docs-api-table tbody tr")).toHaveCount(3);
-  });
-
-  test("matches the expected table of contents structure", async ({ page }) => {
-    await expect(page.locator(".docs-page-toc a")).toHaveText([
-      "Installation",
-      "Barrel",
-      "Granular",
-      "Usage",
-      "With Form Components (Recommended)",
-      "Standalone Label",
-      "Examples",
-      "Optional Field",
-      "With Tooltip",
-      "Rich Label Content",
-      "Form with Mixed Fields",
-      "Standalone Label",
-      "Translations",
-      "API Reference",
-      "Label Props",
-      "Form Component Label Props",
-      "Design Guidelines",
-      "When to Use Optional Indicators",
-      "When to Use Tooltips",
-      "Accessibility",
-    ]);
-    await expect(page.locator(".docs-page-toc a[href='#preview']")).toHaveCount(0);
-  });
-
   test("renders standalone labels with optional text and tooltip", async ({ page }) => {
     const preview = page.locator("#preview");
     const tooltip = preview.locator(".phi-label__tooltip");

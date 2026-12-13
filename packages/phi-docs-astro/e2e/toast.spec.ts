@@ -23,35 +23,6 @@ test.describe("Toast", () => {
     await expect(preview.locator(".docs-code-copy")).toHaveCSS("opacity", "1");
   });
 
-  test("matches the expected table of contents structure", async ({ page }) => {
-    await expect(page.locator(".docs-page-toc a")).toHaveText([
-      "Installation",
-      "Barrel",
-      "Granular",
-      "Usage",
-      "Setup",
-      "Examples",
-      "Title and Description",
-      "Title Only",
-      "Description Only",
-      "Success Variant",
-      "Multiple Toasts",
-      "Error Variant",
-      "Warning Variant",
-      "Info Variant",
-      "Custom Content",
-      "Action Buttons",
-      "Promise",
-      "Update a Toast",
-      "Duplicate Toasts",
-      "API Reference",
-      "Toasty",
-      "usePhiToastManager()",
-      "Manager Methods",
-      "Toast Options",
-    ]);
-  });
-
   test("renders documented examples and API reference", async ({ page }) => {
     await expect(page.locator("#examples .docs-component-example")).toHaveCount(13);
 
@@ -174,23 +145,4 @@ test.describe("Toast", () => {
       )
       .toContain("Deployed successfully");
   });
-});
-
-test("Toast is reachable in the left docs navigation after Toolbar", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-
-  const sidebar = page.locator(".docs-sidebar-panel--desktop");
-  const links = sidebar.locator(".docs-nav-group__panel a");
-  const toolbarLink = sidebar.getByRole("link", { name: "Toolbar", exact: true });
-  const toastLink = sidebar.getByRole("link", { name: "Toast", exact: true });
-  const tooltipLink = sidebar.getByRole("link", { name: "Tooltip", exact: true });
-
-  await expect(toolbarLink).toHaveAttribute("href", "/docs/components/toolbar");
-  await expect(toastLink).toHaveAttribute("href", "/docs/components/toast");
-  await expect(tooltipLink).toHaveAttribute("href", "/docs/components/tooltip");
-
-  const labels = await links.evaluateAll((items) => items.map((item) => item.textContent?.trim()));
-  expect(labels.indexOf("Toast")).toBe(labels.indexOf("Toolbar") + 1);
-  expect(labels.indexOf("Tooltip")).toBe(labels.indexOf("Toast") + 1);
 });

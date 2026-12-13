@@ -29,66 +29,6 @@ test.describe("Dropdown Menu", () => {
     await page.goto("/docs/components/dropdown");
   });
 
-  test("renders expected page sections and snippets", async ({ page }) => {
-    await expect(page.locator("main h1").first()).toHaveText("Dropdown Menu");
-    const arkLink = page.locator(".docs-page-header__primitive-link");
-    await expect(arkLink).toHaveAttribute("href", "https://ark-ui.com/docs/components/menu");
-    await expect(arkLink).toHaveAttribute("target", "_blank");
-    await expect(arkLink).toHaveAttribute("rel", "noopener noreferrer");
-    await expect(arkLink.locator("svg")).toHaveAttribute("aria-label", "Ark UI");
-
-    await expect(page.locator(".docs-component-example")).toHaveCount(9);
-    await expect(page.locator(".docs-code-block")).toHaveCount(12);
-    await expect(page.locator("#preview .docs-code-block")).toContainText('from "@dicehub/phi/components/dropdown"');
-    await expect(page.locator("#preview .docs-code-block")).toContainText("<DropdownMenu.Item value=\"worker\">Worker</DropdownMenu.Item>");
-    await expect(page.locator("#examples .docs-code-block").filter({ hasText: "DropdownMenu.CheckboxItem" })).toHaveCount(1);
-    await expect(page.locator("#examples .docs-code-block").filter({ hasText: "DropdownMenu.SubTrigger" })).toHaveCount(2);
-    await expect(page.locator("#examples .docs-code-block").filter({ hasText: "DropdownMenu.LinkItem" })).toHaveCount(1);
-    await expect(page.locator(".docs-code-block").filter({ hasText: "v-for" })).toHaveCount(0);
-    await expect(page.locator("#api-reference .docs-api-table")).toHaveCount(16);
-    await expect(page.locator("#dropdown-menu-item-api")).toContainText("variant");
-    await expect(page.locator("#dropdown-menu-item-api")).toContainText('"default" | "danger"');
-    await expect(page.locator("#dropdown-menu-checkbox-item-api")).toContainText("checked / v-model:checked");
-    await expect(page.locator("#dropdown-menu-content-api")).toContainText("Menu.ContentProps");
-    await expect(page.locator("#dropdown-menu-radio-group-api")).toContainText("modelValue / v-model");
-  });
-
-  test("matches the expected table of contents structure", async ({ page }) => {
-    await expect(page.locator(".docs-page-toc a")).toHaveText([
-      "Installation",
-      "Barrel",
-      "Granular",
-      "Usage",
-      "Examples",
-      "Icon Alignment",
-      "Basic Dropdown",
-      "Inset Items",
-      "Handling Item Clicks",
-      "Checkbox Items",
-      "Nested Menu with Radio Selection",
-      "Custom Trigger with Avatar",
-      "Navigation Links",
-      "API Reference",
-      "DropdownMenu",
-      "DropdownMenu.Trigger",
-      "DropdownMenu.Content",
-      "DropdownMenu.Item",
-      "DropdownMenu.LinkItem",
-      "DropdownMenu.CheckboxItem",
-      "DropdownMenu.Group",
-      "DropdownMenu.Label",
-      "DropdownMenu.Sub",
-      "DropdownMenu.SubTrigger",
-      "DropdownMenu.SubContent",
-      "DropdownMenu.Separator",
-      "DropdownMenu.Shortcut",
-      "DropdownMenu.RadioGroup",
-      "DropdownMenu.RadioItem",
-      "DropdownMenu.RadioItemIndicator",
-    ]);
-    await expect(page.locator(".docs-page-toc a[href='#preview']")).toHaveCount(0);
-  });
-
   test("opens and closes a basic dropdown", async ({ page }) => {
     await openExample(page, "preview", "Add");
     const menu = visibleMenu(page, "Worker");

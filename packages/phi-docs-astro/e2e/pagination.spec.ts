@@ -46,32 +46,6 @@ test.describe("Pagination", () => {
     await expect(preview.getByRole("button", { name: "Last page" })).toBeDisabled();
   });
 
-  test("matches the expected table of contents structure", async ({ page }) => {
-    await expect(page.locator(".docs-page-toc a")).toHaveText([
-      "Installation",
-      "Barrel",
-      "Granular",
-      "Usage",
-      "Examples",
-      "Empty Results",
-      "Full Controls (Default)",
-      "Simple Controls",
-      "Unknown Totals",
-      "Mid-Page State",
-      "Large Dataset",
-      "Custom Text",
-      "Compound Components",
-      "Page Size Selector",
-      "Custom Page Size Options",
-      "Custom Info Text",
-      "Custom Layout",
-      "Dropdown Page Selector",
-      "Internationalization",
-      "API Reference",
-      "Compound API",
-    ]);
-  });
-
   test("renders examples, compound components, i18n, and API reference", async ({ page }) => {
     const simple = exampleById(page, "simple-controls");
     const unknownTotal = exampleById(page, "unknown-totals");
@@ -115,22 +89,4 @@ test.describe("Pagination", () => {
     await expect(page.locator("#api-reference")).toContainText("Pagination.Controls");
     await expect(page.locator("#api-reference")).toContainText("\"input\" | \"dropdown\"");
   });
-});
-
-test("Pagination is reachable in the left docs navigation", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-
-  const sidebar = page.locator(".docs-sidebar-panel--desktop");
-  const links = sidebar.locator(".docs-nav-group__panel a");
-  const pagination = sidebar.getByRole("link", { name: "Pagination" });
-
-  await expect(pagination).toHaveAttribute("href", "/docs/components/pagination");
-
-  const labels = await links.evaluateAll((items) => items.map((item) => item.textContent?.trim()));
-  expect(labels.indexOf("Pagination")).toBe(labels.indexOf("Meter") + 1);
-
-  await pagination.scrollIntoViewIfNeeded();
-
-  await expect(pagination).toBeInViewport();
 });

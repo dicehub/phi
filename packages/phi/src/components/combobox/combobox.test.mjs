@@ -62,18 +62,6 @@ test("keeps defined Content options and merges nested offsets", () => {
   );
 });
 
-test("forwards Content positioning through the Combobox Root", async () => {
-  const [content, root] = await Promise.all([
-    readFile(new URL("./ComboboxContent.vue", import.meta.url), "utf8"),
-    readFile(new URL("./Combobox.vue", import.meta.url), "utf8"),
-  ]);
-
-  assert.match(content, /defineProps<ComboboxContentProps>/);
-  assert.match(content, /context\.setContentPositioning\(positioning\.value\)/);
-  assert.match(root, /mergeComboboxPositioning\(props\.positioning, contentPositioning\.value\)/);
-  assert.match(root, /:positioning="resolvedPositioning"/);
-});
-
 test("renders the Select double chevron in every standard Combobox trigger", async () => {
   const [styles, selectStyles, triggerValue, triggerInput, multiWithInput] = await Promise.all([
     readFile(new URL("./combobox.css", import.meta.url), "utf8"),

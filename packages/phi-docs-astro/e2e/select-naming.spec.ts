@@ -1,30 +1,45 @@
 import { expect, test } from "@playwright/test";
 
-for (const kind of ["standard", "custom"]) {
-  test(`${kind} Select respects explicit names and restores rich, text, and hidden labels`, async ({ page }) => {
-    await page.goto("/docs/components/select");
-    const demo = page.locator(".select-naming-demo");
-    const example = page.locator(`[data-select-naming='${kind}']`);
-    const trigger = example.getByRole("combobox");
-    await expect(trigger).toHaveAccessibleName("Region");
+const kinds = ["standard", "custom"];
 
-    for (const labelMode of ["rich", "text", "hidden", "none"]) {
+test("both Select triggers respect explicit names and restore rich, text, and hidden labels", async ({ page }) => {
+  await page.goto("/docs/components/select");
+  const demo = page.locator(".select-naming-demo");
+  const triggers = kinds.map(kind => ({
+    kind,
+    trigger: demo.locator(`[data-select-naming='${kind}']`).getByRole("combobox"),
+  }));
+  for (const { trigger } of triggers) await expect(trigger).toHaveAccessibleName("Region");
+
+  const source = demo.getByLabel("Name source");
+  for (const labelMode of ["rich", "text", "hidden", "none"]) {
+    await test.step(labelMode, async () => {
       await demo.getByLabel("Label content").selectOption(labelMode);
-      await demo.getByLabel("Name source").selectOption("direct");
-      await expect(trigger).toHaveAccessibleName("Target region");
-      await expect(trigger).not.toHaveAttribute("aria-labelledby");
-      await demo.getByLabel("Name source").selectOption("both");
-      await expect(trigger).toHaveAccessibleName("Deployment region");
-      await expect(trigger).toHaveAttribute("aria-labelledby", `select-naming-${kind}-external`);
-      await demo.getByLabel("Name source").selectOption("external");
-      await expect(trigger).toHaveAccessibleName("Deployment region");
-      await expect(trigger).not.toHaveAttribute("aria-label");
-      await demo.getByLabel("Name source").selectOption("label");
-      await expect(trigger).toHaveAccessibleName(labelMode === "none" ? "Choose a region" : "Region");
-    }
-  });
+      await source.selectOption("direct");
+      for (const { trigger } of triggers) {
+        await expect(trigger).toHaveAccessibleName("Target region");
+        await expect(trigger).not.toHaveAttribute("aria-labelledby");
+      }
+      await source.selectOption("both");
+      for (const { kind, trigger } of triggers) {
+        await expect(trigger).toHaveAccessibleName("Deployment region");
+        await expect(trigger).toHaveAttribute("aria-labelledby", `select-naming-${kind}-external`);
+      }
+      await source.selectOption("external");
+      for (const { trigger } of triggers) {
+        await expect(trigger).toHaveAccessibleName("Deployment region");
+        await expect(trigger).not.toHaveAttribute("aria-label");
+      }
+      await source.selectOption("label");
+      for (const { trigger } of triggers) {
+        await expect(trigger).toHaveAccessibleName(labelMode === "none" ? "Choose a region" : "Region");
+      }
+    });
+  }
+});
 
-  test(`${kind} Select label clicks and keyboard selection retain the field name`, async ({ page }) => {
+for (const kind of kinds) {
+  test(`${kind} Select label clicks and keyboard selection retain the field name`, { tag: "@smoke" }, async ({ page }) => {
     await page.goto("/docs/components/select");
     const example = page.locator(`[data-select-naming='${kind}']`);
     const trigger = example.getByRole("combobox", { name: "Region", exact: true });

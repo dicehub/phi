@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
   await demo(page).getByRole("button", { name: "Show or repeat toast", exact: true }).waitFor();
 });
 
-test("every duplicate add replays motion and preserves the focused action", async ({ page }) => {
+test("every duplicate add replays motion and preserves the focused action", { tag: "@smoke" }, async ({ page }) => {
   await demo(page).getByRole("button", { name: "Show or repeat toast", exact: true }).click();
   const notification = toast(page);
   const action = notification.getByRole("button", { name: "Repeat notification", exact: true });
@@ -101,7 +101,7 @@ test("duplicate adds do not reopen a closing toast", async ({ page }) => {
   await expect(notification).toHaveCount(0);
 });
 
-test("reduced motion disables bumps and transform transitions across the stack", async ({ page }) => {
+test("reduced motion disables bumps and transform transitions across the stack", { tag: "@smoke" }, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const controls = demo(page);
   await controls.getByRole("button", { name: "Show and repeat quickly" }).click();

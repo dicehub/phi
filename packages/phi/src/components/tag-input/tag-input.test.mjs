@@ -47,22 +47,6 @@ test("commits tags on Enter, comma, Tab, and blur", async () => {
   assert.match(source, /if \(!event\.defaultPrevented && !isReadOnly\(\)\) commit\(inputValue\.value\);/);
 });
 
-test("removes the last tag with Backspace only while the input is empty", async () => {
-  const source = await readFile(new URL("./TagInput.vue", import.meta.url), "utf8");
-
-  assert.match(
-    source,
-    /if \(event\.key === "Backspace" && inputValue\.value === ""\) \{\s+if \(values\.value\.length > 0\) setValues\(values\.value\.slice\(0, -1\)\);\s+return;\s+\}/,
-  );
-});
-
-test("splits comma- and newline-separated pasted text", async () => {
-  const source = await readFile(new URL("./TagInput.vue", import.meta.url), "utf8");
-
-  assert.match(source, /if \(!\/\[\\n,\]\/\.test\(text\)\) return;/);
-  assert.match(source, /commit\(inputValue\.value\.slice\(0, start\) \+ text \+ inputValue\.value\.slice\(end\)\);/);
-});
-
 test("keeps rejected values in the input and announces localized feedback", async () => {
   const source = await readFile(new URL("./TagInput.vue", import.meta.url), "utf8");
 

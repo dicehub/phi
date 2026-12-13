@@ -18,9 +18,6 @@ const box = async (locator: ReturnType<Page["locator"]>) => {
 };
 
 test.describe("Sensitive Input", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/docs/components/sensitive-input");
-  });
 
   test("renders the masked preview at its expected size and reveal flow", async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
@@ -88,6 +85,7 @@ test.describe("Sensitive Input", () => {
   });
 
   test("restarts feedback after each successful copy", async ({ page }) => {
+    await page.goto("/docs/components/sensitive-input");
     const preview = page.locator("#preview");
     const button = preview.locator(".phi-sensitive-input-copy");
     await preview.locator(".phi-sensitive-input-control").hover();

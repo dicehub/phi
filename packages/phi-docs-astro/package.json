@@ -10,7 +10,10 @@
     "astro": "astro",
     "test:markdown": "node --test \"src/lib/*.test.mjs\"",
     "test": "pnpm test:e2e",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:changed": "PLAYWRIGHT_ALL_BROWSERS=1 playwright test --only-changed=origin/dev",
+    "test:e2e:quick": "PLAYWRIGHT_QUICK=1 playwright test",
+    "test:e2e:full": "PLAYWRIGHT_ALL_BROWSERS=1 playwright test"
   },
   "dependencies": {
     "@ark-ui/vue": "5.37.2",
@@ -26,6 +29,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.9",
+    "@mixmark-io/domino": "2.2.0",
     "@playwright/test": "^1.60.0",
     "@tailwindcss/vite": "4.3.3",
     "@types/turndown": "5.0.6",

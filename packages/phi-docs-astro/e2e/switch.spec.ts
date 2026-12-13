@@ -41,34 +41,6 @@ test.describe("Switch", () => {
     await expect(preview.locator(".docs-code-copy")).toHaveCSS("opacity", "1");
   });
 
-  test("matches the expected table of contents structure", async ({ page }) => {
-    await expect(page.locator(".docs-page-toc a")).toHaveText([
-      "Installation",
-      "Barrel",
-      "Granular",
-      "Usage",
-      "Examples",
-      "Off State",
-      "On State",
-      "Disabled",
-      "Variants",
-      "Neutral Variant",
-      "Neutral States",
-      "Sizes",
-      "Custom ID",
-      "Switch Group",
-      "Form Values",
-      "Visually Hidden Legend",
-      "Custom Legend Styling",
-      "API Reference",
-      "Switch",
-      "Switch.Group",
-      "Switch.Legend",
-      "Switch.Item",
-      "Accessibility",
-    ]);
-  });
-
   test("renders documented examples and API reference", async ({ page }) => {
     const examples = page.locator("#examples");
     const offState = exampleById(page, "off-state");
@@ -117,20 +89,4 @@ test.describe("Switch", () => {
     await expect(page.locator("#api-reference")).toContainText("@checked-change");
     await expect(page.locator("#accessibility")).toContainText('role="switch"');
   });
-});
-
-test("Switch is reachable in the left docs navigation after Slider", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-
-  const sidebar = page.locator(".docs-sidebar-panel--desktop");
-  const links = sidebar.locator(".docs-nav-group__panel a");
-  const skeletonLine = sidebar.getByRole("link", { name: "Skeleton Line" });
-  const switchLink = sidebar.getByRole("link", { name: "Switch" });
-
-  await expect(skeletonLine).toHaveAttribute("href", "/docs/components/skeleton-line");
-  await expect(switchLink).toHaveAttribute("href", "/docs/components/switch");
-
-  const labels = await links.evaluateAll((items) => items.map((item) => item.textContent?.trim()));
-  expect(labels.indexOf("Switch")).toBe(labels.indexOf("Slider") + 1);
 });

@@ -20,10 +20,10 @@ if (!externalBaseURL && process.env.TEST_WORKER_INDEX === undefined) {
   }
 }
 
-// Smoke coverage for cross-browser risks: body teleports and portal stacking,
-// clipboard controls, and responsive overflow. Later feature MRs extend this
-// list (portal isolation guide, ButtonGroup focus).
+// Firefox and WebKit run these files in full. Tag individual tests in
+// these files with @smoke to include them in the shorter branch suite.
 const smokeSpecs = [
+  "sidebar-links-smoke.spec.ts",
   "breadcrumbs-locale.spec.ts",
   "button-ghost.spec.ts",
   "select-naming.spec.ts",
@@ -83,18 +83,21 @@ const projects: Project[] = [
   },
 ];
 
-// CI covers every supported browser engine. Local runs stay on Chromium;
-// opt in with PLAYWRIGHT_ALL_BROWSERS=1 after `playwright install firefox webkit`.
-if (process.env.CI || process.env.PLAYWRIGHT_ALL_BROWSERS) {
+// An explicit full run takes priority over a quick setting inherited from CI.
+const full = process.env.PLAYWRIGHT_ALL_BROWSERS === "1";
+const quick = !full && process.env.PLAYWRIGHT_QUICK === "1";
+if (full || quick || process.env.CI) {
   projects.push(
     {
       name: "firefox-smoke",
       testMatch: smokeSpecs,
+      grep: quick ? /@smoke\b/ : undefined,
       use: { ...devices["Desktop Firefox"] },
     },
     {
       name: "webkit-smoke",
       testMatch: smokeSpecs,
+      grep: quick ? /@smoke\b/ : undefined,
       use: { ...devices["Desktop WebKit"] },
     },
   );

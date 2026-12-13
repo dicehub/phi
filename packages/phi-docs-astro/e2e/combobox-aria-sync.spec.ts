@@ -12,52 +12,51 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('[data-aria-example="multiple"] .phi-combobox-multi-input')).toBeVisible();
 });
 
-test("names the multi-input, combines help text, and keeps container attributes on its wrapper", async ({ page }) => {
+test("preserves the multi-input name and descriptions through validation and selection", async ({ page }) => {
   const example = page.locator('[data-aria-example="multiple"]');
   const input = example.getByRole("combobox", { name: "Fruit selection", exact: true });
-  await expect(input).toHaveAccessibleDescription("Use the arrow keys to choose a fruit. You can choose more than one fruit.");
-  await expect(input).toHaveAttribute("aria-describedby", "combobox-aria-fruits-hint combobox-aria-fruits-description");
-  await expect(example.locator(".phi-combobox-multi-control")).toHaveClass(/combobox-aria-demo__multi/);
-  await expect(example.locator(".phi-combobox-multi-control")).not.toHaveAttribute("aria-label");
-  await expect(input).not.toHaveClass(/combobox-aria-demo__multi/);
 
-  await example.getByRole("button", { name: "Use visible name" }).click();
-  await expect(input).toHaveCount(0);
-  const namedByElement = example.getByRole("combobox", { name: "Favorite fruits", exact: true });
-  await expect(namedByElement).toHaveAttribute("aria-labelledby", "combobox-aria-fruits-label");
-  await expect(namedByElement).not.toHaveAttribute("aria-label");
-  await example.getByRole("button", { name: "Use direct name" }).click();
-  await expect(input).toHaveAttribute("aria-label", "Fruit selection");
-  await expect(input).not.toHaveAttribute("aria-labelledby");
+  await test.step("names the multi-input, combines help text, and keeps container attributes on its wrapper", async () => {
+    await expect(input).toHaveAccessibleDescription("Use the arrow keys to choose a fruit. You can choose more than one fruit.");
+    await expect(input).toHaveAttribute("aria-describedby", "combobox-aria-fruits-hint combobox-aria-fruits-description");
+    await expect(example.locator(".phi-combobox-multi-control")).toHaveClass(/combobox-aria-demo__multi/);
+    await expect(example.locator(".phi-combobox-multi-control")).not.toHaveAttribute("aria-label");
+    await expect(input).not.toHaveClass(/combobox-aria-demo__multi/);
+
+    await example.getByRole("button", { name: "Use visible name" }).click();
+    await expect(input).toHaveCount(0);
+    const namedByElement = example.getByRole("combobox", { name: "Favorite fruits", exact: true });
+    await expect(namedByElement).toHaveAttribute("aria-labelledby", "combobox-aria-fruits-label");
+    await expect(namedByElement).not.toHaveAttribute("aria-label");
+    await example.getByRole("button", { name: "Use direct name" }).click();
+    await expect(input).toHaveAttribute("aria-label", "Fruit selection");
+    await expect(input).not.toHaveAttribute("aria-labelledby");
+  });
+
+  await test.step("updates multi-input descriptions when field validation changes", async () => {
+    await example.getByRole("button", { name: "Show validation error" }).click();
+    await expect(input).toHaveAttribute("aria-describedby", "combobox-aria-fruits-hint combobox-aria-fruits-description combobox-aria-fruits-error");
+    await expect(input).toHaveAccessibleDescription("Use the arrow keys to choose a fruit. You can choose more than one fruit. Choose a fruit before you continue.");
+    await expect(input).toHaveAttribute("aria-invalid", "true");
+    await example.getByRole("button", { name: "Hide validation error" }).click();
+    await expect(input).toHaveAttribute("aria-describedby", "combobox-aria-fruits-hint combobox-aria-fruits-description");
+    await expect(input).not.toHaveAttribute("aria-invalid");
+  });
+
+  await test.step("keeps the named multi-input usable from the keyboard", async () => {
+    await input.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(page.locator('.phi-combobox-content[data-state="open"]')).toBeVisible();
+    await page.keyboard.press("Home");
+    await page.keyboard.press("Enter");
+    await expect(example.locator(".phi-combobox-chip")).toContainText("Apple");
+    await expect(input).toBeFocused();
+    await expect(input).toHaveAccessibleName("Fruit selection");
+    await page.keyboard.press("Escape");
+  });
 });
 
-test("updates multi-input descriptions when field validation changes", async ({ page }) => {
-  const example = page.locator('[data-aria-example="multiple"]');
-  const input = example.getByRole("combobox", { name: "Fruit selection", exact: true });
-  await example.getByRole("button", { name: "Show validation error" }).click();
-  await expect(input).toHaveAttribute("aria-describedby", "combobox-aria-fruits-hint combobox-aria-fruits-description combobox-aria-fruits-error");
-  await expect(input).toHaveAccessibleDescription("Use the arrow keys to choose a fruit. You can choose more than one fruit. Choose a fruit before you continue.");
-  await expect(input).toHaveAttribute("aria-invalid", "true");
-  await example.getByRole("button", { name: "Hide validation error" }).click();
-  await expect(input).toHaveAttribute("aria-describedby", "combobox-aria-fruits-hint combobox-aria-fruits-description");
-  await expect(input).not.toHaveAttribute("aria-invalid");
-});
-
-test("keeps the named multi-input usable from the keyboard", async ({ page }) => {
-  const example = page.locator('[data-aria-example="multiple"]');
-  const input = example.getByRole("combobox", { name: "Fruit selection", exact: true });
-  await input.focus();
-  await page.keyboard.press("ArrowDown");
-  await expect(page.locator('.phi-combobox-content[data-state="open"]')).toBeVisible();
-  await page.keyboard.press("Home");
-  await page.keyboard.press("Enter");
-  await expect(example.locator(".phi-combobox-chip")).toContainText("Apple");
-  await expect(input).toBeFocused();
-  await expect(input).toHaveAccessibleName("Fruit selection");
-  await page.keyboard.press("Escape");
-});
-
-test("anchors the menu and focus ring to the whole multiselect as chips wrap", async ({ page }) => {
+test("anchors the menu and focus ring to the whole multiselect as chips wrap", { tag: "@smoke" }, async ({ page }) => {
   const example = page.locator('[data-aria-example="multiple"]');
   const control = example.locator(".phi-combobox-multi-control");
   const input = example.getByRole("combobox");
@@ -108,7 +107,7 @@ test("keeps standard value-trigger names, descriptions, and displayed selection"
   await expect(trigger).toHaveAttribute("aria-describedby", "combobox-aria-value-hint combobox-aria-value-description");
 });
 
-test("focuses the popup search and returns to the value trigger on Escape or selection", async ({ page }) => {
+test("focuses the popup search and returns to the value trigger on Escape or selection", { tag: "@smoke" }, async ({ page }) => {
   const example = page.locator(".combobox-demo--searchable-inside");
   const trigger = example.locator(".phi-combobox-value-trigger");
   const search = example.getByPlaceholder("Search languages");
@@ -127,7 +126,7 @@ test("focuses the popup search and returns to the value trigger on Escape or sel
   await expect(trigger).toBeFocused();
 });
 
-test("keeps focus outside the popup after Tab and outside clicks", async ({ page }) => {
+test("keeps focus outside the popup after Tab and outside clicks", { tag: "@smoke" }, async ({ page }) => {
   const example = page.locator(".combobox-demo--searchable-inside");
   const trigger = example.locator(".phi-combobox-value-trigger");
   const search = example.getByPlaceholder("Search languages");

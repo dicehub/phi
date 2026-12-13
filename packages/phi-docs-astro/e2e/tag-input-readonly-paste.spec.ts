@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("TagInput read-only state blocks keys, paste, removal, and blur commits", async ({ page }) => {
+test("TagInput read-only state blocks keys, paste, removal, and blur commits", { tag: "@smoke" }, async ({ page }) => {
   await page.goto("/docs/components/tag-input");
   const demo = page.locator(".tag-input-demo--readonly");
   const input = demo.getByRole("textbox", { name: "Reviewed labels", exact: true });
@@ -37,25 +37,32 @@ test("TagInput read-only state blocks keys, paste, removal, and blur commits", a
   expect(await page.pageErrors()).toEqual([]);
 });
 
-for (const [start, end, expected] of [
-  [0, 0, ["alpha", "betadraft"]],
-  [2, 2, ["dralpha", "betaaft"]],
-  [5, 5, ["draftalpha", "beta"]],
-  [1, 4, ["dalpha", "betat"]],
-] as const) {
-  test(`TagInput pastes into draft selection ${start}:${end}`, async ({ page }) => {
-    await page.goto("/docs/components/tag-input");
-    const demo = page.locator(".tag-input-demo--unrestricted");
-    const input = demo.getByRole("textbox", { name: "Labels", exact: true });
-    await input.fill("draft");
-    await input.evaluate((element, { start, end }) => {
-      (element as HTMLInputElement).setSelectionRange(start, end);
-      const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true });
-      Object.defineProperty(event, "clipboardData", { value: { getData: () => "alpha, beta" } });
-      element.dispatchEvent(event);
-    }, { start, end });
-    await expect(demo.locator(".phi-tag-input-chip__label")).toHaveText(["frontend", "priority", ...expected]);
-    await expect(input).toHaveValue("");
-    expect(await demo.locator("form").evaluate((element) => new FormData(element as HTMLFormElement).getAll("labels"))).toEqual(["frontend", "priority", ...expected]);
-  });
-}
+test("TagInput pastes at the start, middle, end and over a selection", async ({ page }) => {
+  await page.goto("/docs/components/tag-input");
+  const demo = page.locator(".tag-input-demo--unrestricted");
+  const input = demo.getByRole("textbox", { name: "Labels", exact: true });
+  const chips = demo.locator(".phi-tag-input-chip__label");
+  for (const [start, end, expected] of [
+    [0, 0, ["alpha", "betadraft"]],
+    [2, 2, ["dralpha", "betaaft"]],
+    [5, 5, ["draftalpha", "beta"]],
+    [1, 4, ["dalpha", "betat"]],
+  ] as const) {
+    await test.step(`Selection ${start}:${end}`, async () => {
+      await expect(chips).toHaveText(["frontend", "priority"]);
+      await input.fill("draft");
+      await input.evaluate((element, { start, end }) => {
+        (element as HTMLInputElement).setSelectionRange(start, end);
+        const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true });
+        Object.defineProperty(event, "clipboardData", { value: { getData: () => "alpha, beta" } });
+        element.dispatchEvent(event);
+      }, { start, end });
+      await expect(chips).toHaveText(["frontend", "priority", ...expected]);
+      await expect(input).toHaveValue("");
+      expect(await demo.locator("form").evaluate((element) => new FormData(element as HTMLFormElement).getAll("labels"))).toEqual(["frontend", "priority", ...expected]);
+      await input.press("Backspace");
+      await input.press("Backspace");
+      await expect(chips).toHaveText(["frontend", "priority"]);
+    });
+  }
+});

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("auto-scroll affects only the viewport and only when the section opens", async ({ page }) => {
+test("auto-scroll affects only the viewport and only when the section opens", { tag: "@smoke" }, async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/docs/components/sidebar");

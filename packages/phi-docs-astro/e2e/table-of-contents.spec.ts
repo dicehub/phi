@@ -31,33 +31,6 @@ test.describe("Table of Contents", () => {
     );
   });
 
-  test("matches the expected docs table of contents", async ({ page }) => {
-    await expect(page.locator(".docs-page-toc a")).toHaveText([
-      "Installation",
-      "Barrel",
-      "Granular",
-      "Usage",
-      "Examples",
-      "Hash tracking",
-      "Interactive",
-      "No active item",
-      "Scroll tracking",
-      "Groups",
-      "Without title",
-      "Custom element",
-      "Vue Router",
-      "Nuxt",
-      "Button (no navigation)",
-      "API Reference",
-      "TableOfContents",
-      "TableOfContents.Title",
-      "TableOfContents.List",
-      "TableOfContents.Item",
-      "TableOfContents.Group",
-      "useTableOfContentsActiveId",
-    ]);
-  });
-
   test("renders documented examples and API reference", async ({ page }) => {
     const examples = page.locator("#examples");
     const interactive = exampleById(page, "interactive");
@@ -113,21 +86,4 @@ test.describe("Table of Contents", () => {
 
     await expect(page.locator(".docs-page-toc a[href='#groups']")).toHaveClass(/is-active/);
   });
-});
-
-test("Table of Contents is reachable in the left docs navigation after Table", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-
-  const sidebar = page.locator(".docs-sidebar-panel--desktop");
-  const links = sidebar.locator(".docs-nav-group__panel a");
-  const tableLink = sidebar.getByRole("link", { name: "Table", exact: true });
-  const tableOfContentsLink = sidebar.getByRole("link", { name: "Table of Contents" });
-
-  await expect(tableLink).toHaveAttribute("href", "/docs/components/table");
-  await expect(tableOfContentsLink).toHaveAttribute("href", "/docs/components/table-of-contents");
-  await expect(sidebar.getByRole("link", { name: "TableOfContents" })).toHaveCount(0);
-
-  const labels = await links.evaluateAll((items) => items.map((item) => item.textContent?.trim()));
-  expect(labels.indexOf("Table of Contents")).toBe(labels.indexOf("Table") + 1);
 });

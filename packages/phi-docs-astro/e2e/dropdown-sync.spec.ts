@@ -90,7 +90,7 @@ test("Dropdown scopes automatic inset to each popup and updates dynamic icons", 
   await expect(plain).toHaveCSS("padding-inline-start", "8px");
 });
 
-test("Dropdown honors custom submenu offsets and keeps keyboard selection", async ({ page }) => {
+test("Dropdown honors custom submenu offsets and keeps keyboard selection", { tag: "@smoke" }, async ({ page }) => {
   await page.goto("/docs/components/dropdown");
   const example = page.locator("[data-dropdown-alignment]");
   await example.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
@@ -140,7 +140,7 @@ test("Dropdown shares tint across action, link, and checkbox rows", async ({ pag
   await expect(parent.getByRole("menuitem", { name: "Disabled action" })).toHaveAttribute("data-disabled", "");
 });
 
-test("Dropdown honors custom portal containers and inherits RTL in submenus", async ({ page }) => {
+test("Dropdown honors custom portal containers and inherits RTL in submenus", { tag: "@smoke" }, async ({ page }) => {
   await page.goto("/docs/components/dropdown");
   const example = page.locator("[data-dropdown-alignment]");
   await example.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));

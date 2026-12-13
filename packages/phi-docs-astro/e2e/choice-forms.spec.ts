@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
   await expect(settings(page).getByRole("switch", { name: "Enable alerts" })).toBeVisible();
 });
 
-test("validates external controls and switch items, then restores defaults on reset", async ({ page }) => {
+test("validates external controls and switch items, then restores defaults on reset", { tag: "@smoke" }, async ({ page }) => {
   const demo = settings(page);
   const form = demo.locator("#alert-settings");
   const alerts = demo.getByRole("switch", { name: "Enable alerts" });
@@ -48,7 +48,7 @@ test("validates external controls and switch items, then restores defaults on re
   await expect.poll(() => entries(page)).toEqual(defaults);
 });
 
-test("read-only controls keep their submitted values on label and keyboard input", async ({ page }) => {
+test("read-only controls keep their submitted values on label and keyboard input", { tag: "@smoke" }, async ({ page }) => {
   const demo = settings(page);
   await demo.getByRole("switch", { name: "Enable alerts" }).click();
   await demo.getByText("Immediate", { exact: true }).click();

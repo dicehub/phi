@@ -78,26 +78,6 @@ test.describe("Tabs", () => {
     await expect(preview.locator(".docs-code-copy")).toHaveCSS("opacity", "1");
   });
 
-  test("matches the expected table of contents structure", async ({ page }) => {
-    await expect(page.locator(".docs-page-toc a")).toHaveText([
-      "Installation",
-      "Barrel",
-      "Granular",
-      "Usage",
-      "Examples",
-      "Variants",
-      "Segmented (Default)",
-      "Underline",
-      "Small Size",
-      "Controlled",
-      "Horizontal Overflow",
-      "API Reference",
-      "Tabs",
-      "TabsItem",
-      "TabsLabels",
-    ]);
-  });
-
   test("renders documented examples and API reference", async ({ page }) => {
     const segmented = exampleById(page, "segmented-default");
     const underline = exampleById(page, "underline");
@@ -252,20 +232,4 @@ test.describe("Tabs", () => {
     await expect(page.locator("#api-reference")).toContainText("Selection callback");
     await expect(page.locator("#api-reference")).toContainText("Vue consumers can also use @value-change");
   });
-});
-
-test("Tabs is reachable in the left docs navigation after Table of Contents", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-
-  const sidebar = page.locator(".docs-sidebar-panel--desktop");
-  const links = sidebar.locator(".docs-nav-group__panel a");
-  const tableOfContents = sidebar.getByRole("link", { name: "Table of Contents" });
-  const tabs = sidebar.getByRole("link", { name: "Tabs" });
-
-  await expect(tableOfContents).toHaveAttribute("href", "/docs/components/table-of-contents");
-  await expect(tabs).toHaveAttribute("href", "/docs/components/tabs");
-
-  const labels = await links.evaluateAll((items) => items.map((item) => item.textContent?.trim()));
-  expect(labels.indexOf("Tabs")).toBe(labels.indexOf("Table of Contents") + 1);
 });

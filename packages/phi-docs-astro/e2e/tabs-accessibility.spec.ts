@@ -4,7 +4,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/docs/components/tabs");
 });
 
-test("names the tab list and skips disabled links and buttons", async ({ page }) => {
+test("names the tab list and skips disabled links and buttons", { tag: "@smoke" }, async ({ page }) => {
   const list = page.getByRole("tablist", { name: "Project sections" });
   const billing = list.getByRole("tab", { name: "Billing" });
   const overview = list.getByRole("tab", { name: "Overview" });
@@ -32,7 +32,7 @@ test("names the tab list and skips disabled links and buttons", async ({ page })
 });
 
 for (const [label, height, radius] of [["Segmented (default)", 32, 6], ["Segmented sm", 22, 4]] as const) {
-  test(`keeps the ${label} indicator flush with the track as the list resizes`, async ({ page }) => {
+  test(`keeps the ${label} indicator flush with the track as the list resizes`, { tag: "@smoke" }, async ({ page }) => {
     const list = page.getByRole("tablist", { name: label, exact: true });
     const root = list.locator("..");
     const track = root.locator('[data-phi-part="track"]');

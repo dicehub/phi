@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("forwards input attributes and positions the popup from Autocomplete.Content", async ({ page }) => {
+test("forwards input attributes and positions the popup from Autocomplete.Content", { tag: "@smoke" }, async ({ page }) => {
   await page.goto("/docs/components/autocomplete");
   const demo = page.locator("#preview");
   const input = demo.getByRole("combobox", { name: "Search fruits" });

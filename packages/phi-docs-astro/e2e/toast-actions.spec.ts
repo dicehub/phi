@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 for (const mode of ["light", "dark"]) {
-  test(`toast text and actions follow the status in ${mode} mode`, async ({ page }) => {
+  test(`toast text and actions follow the status in ${mode} mode`, { tag: "@smoke" }, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/docs/components/toast");
     await page.locator("html").evaluate((root, mode) => root.setAttribute("data-mode", mode), mode);

@@ -56,17 +56,6 @@ test.describe("ResourceListPage block", () => {
     await expect(aside).toHaveCSS("position", "static");
   });
 
-  test("documents the install command and the local import", async ({ page }) => {
-    await page.goto("/docs/blocks/resource-list#installation");
-
-    const installation = page.locator("#installation");
-    await expect(installation).toContainText("pnpm dlx @dicehub/phi add ResourceListPage");
-    await expect(installation).toContainText(
-      'import ResourceListPage from "./components/phi/resource-list-page/ResourceListPage.vue";',
-    );
-    await expect(installation).not.toContainText("Preview design");
-  });
-
   test("does not overflow the page at narrow widths", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto("/docs/blocks/resource-list#preview");

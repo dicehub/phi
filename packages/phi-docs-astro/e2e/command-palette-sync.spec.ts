@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 for (const example of ["command palette", "docs search"]) {
-  test(`${example} leaves Escape and Enter to the IME and highlights the active row`, async ({ page }) => {
+  test(`${example} leaves Escape and Enter to the IME and highlights the active row`, { tag: "@smoke" }, async ({ page }) => {
     await page.goto("/docs/components/command-palette");
     const docs = example === "docs search";
     const trigger = docs
@@ -53,7 +53,7 @@ for (const example of ["command palette", "docs search"]) {
   });
 }
 
-test("returns focus to the selected command or the trigger and clears search after closing", async ({ page }) => {
+test("returns focus to the selected command or the trigger and clears search after closing", { tag: "@smoke" }, async ({ page }) => {
   await page.goto("/docs/components/command-palette");
   const trigger = page.locator("#preview").getByRole("button", { name: "Open Command Palette" });
   const input = page.locator(".phi-command-palette-input");

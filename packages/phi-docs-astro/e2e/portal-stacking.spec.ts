@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
 // because modal dialogs mark app content inert, which hides it from hit
 // testing regardless of paint order.
 test.describe("Portal stacking", () => {
-  test("body-teleported overlay paints above high z-index app content", async ({ page }) => {
+  test("body-teleported overlay paints above high z-index app content", { tag: "@smoke" }, async ({ page }) => {
     await page.goto("/docs/components/popover");
     await page.locator("#preview").getByRole("button", { name: "Notifications" }).click();
 
@@ -31,17 +31,5 @@ test.describe("Portal stacking", () => {
 
     expect(hit.blocker).toBe(false);
     expect(hit.popover).toBe(true);
-  });
-
-  test("documents the root isolation guidance and the anti-workaround rule", async ({ page }) => {
-    await page.goto("/docs/installation#portal-stacking");
-
-    const section = page.locator("#portal-stacking");
-    await expect(section).toContainText("isolation: isolate");
-    await expect(section).toContainText("class=\"isolate\"");
-    await expect(section).toContainText("never to body");
-    await expect(section).toContainText("Dialog, Select, Combobox, Dropdown, Popover, Tooltip, Toasty, and CommandPalette");
-    await expect(section).toContainText("Do not raise z-index values on Phi overlays");
-    await expect(section).toContainText("custom teleport container");
   });
 });

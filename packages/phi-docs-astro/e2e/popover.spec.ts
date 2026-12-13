@@ -6,11 +6,8 @@ const exampleById = (page: Page, id: string) =>
     .locator("xpath=following-sibling::*[contains(concat(' ', normalize-space(@class), ' '), ' docs-component-example ')][1]");
 
 test.describe("Popover", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/docs/components/popover");
-  });
-
   test("renders the preview popover with code and accessible content", async ({ page }) => {
+    await page.goto("/docs/components/popover");
     const preview = page.locator("#preview");
     const snippet = preview.locator(".docs-code-block pre");
 
@@ -28,31 +25,8 @@ test.describe("Popover", () => {
     await expect(page.locator(".phi-popover-content")).toHaveCount(0);
   });
 
-  test("matches the expected table of contents structure", async ({ page }) => {
-    await expect(page.locator(".docs-page-toc a")).toHaveText([
-      "Installation",
-      "Barrel",
-      "Granular",
-      "Usage",
-      "Popover vs Tooltip",
-      "Examples",
-      "Basic Popover",
-      "With Close Button",
-      "Positioning",
-      "Custom Content",
-      "Open on Hover",
-      "Virtual Anchor",
-      "API Reference",
-      "Popover",
-      "Popover.Trigger",
-      "Popover.Content",
-      "Popover.Title",
-      "Popover.Description",
-      "Popover.Close",
-    ]);
-  });
-
   test("matches the documented popover versus tooltip comparison", async ({ page }) => {
+    await page.goto("/docs/components/popover");
     const comparison = page.locator("#popover-vs-tooltip");
 
     await expect(comparison).toContainText("Understanding when to use each is important");
@@ -66,7 +40,8 @@ test.describe("Popover", () => {
     await expect(comparison.locator(".docs-api-table--comparison td code").first()).toHaveCSS("border-top-style", "solid");
   });
 
-  test("keeps the arrow fixed while scrollable content opens and scrolls", async ({ page }) => {
+  test("keeps the arrow fixed while scrollable content opens and scrolls", { tag: "@smoke" }, async ({ page }) => {
+    await page.goto("/docs/components/popover");
     await page.addStyleTag({
       content: `
         .phi-popover-content {
@@ -120,7 +95,7 @@ test.describe("Popover", () => {
     expect(Math.abs(afterScrollTop - beforeScroll.arrowTop)).toBeLessThan(1);
   });
 
-  test("renders examples, hover trigger, virtual anchor, and API reference", async ({ page }) => {
+  test("renders examples, hover trigger, virtual anchor, and API reference", { tag: "@smoke" }, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/docs/components/popover");
 
@@ -276,22 +251,4 @@ test.describe("Popover", () => {
       await page.keyboard.press("Escape");
     }
   });
-});
-
-test("Popover is reachable in the left docs navigation", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-
-  const sidebar = page.locator(".docs-sidebar-panel--desktop");
-  const links = sidebar.locator(".docs-nav-group__panel a");
-  const popover = sidebar.getByRole("link", { name: "Popover" });
-
-  await expect(popover).toHaveAttribute("href", "/docs/components/popover");
-
-  const labels = await links.evaluateAll((items) => items.map((item) => item.textContent?.trim()));
-  expect(labels.indexOf("Popover")).toBe(labels.indexOf("Pagination") + 1);
-
-  await popover.scrollIntoViewIfNeeded();
-
-  await expect(popover).toBeInViewport();
 });

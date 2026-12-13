@@ -25,61 +25,89 @@ const geometry = (root: Locator) => root.evaluate(element => {
 
 test.beforeEach(async ({ page }) => { await page.goto("/docs/components/slider"); });
 
-for (const mode of ["light", "dark"]) {
-  test(`uses contrasting badge colors and neutral disabled badges in ${mode} mode`, async ({ page }) => {
-    if (mode === "dark") await page.getByRole("button", { name: "Toggle theme" }).first().click();
-    await expect(page.locator("html")).toHaveAttribute("data-mode", mode);
-    const preview = example(page, "preview");
-    await expect(preview.getByRole("slider")).toBeVisible();
-    const contrast = await tokenColor(preview, "--color-phi-contrast");
-    const inverse = await tokenColor(preview, "--text-color-phi-inverse");
-    const fill = await tokenColor(preview, "--color-phi-fill");
-    const text = await tokenColor(preview, "--text-color-phi-default");
-    const overlay = await tokenColor(preview, "--color-phi-overlay");
-    for (const variant of ["preview", "range", "small"]) {
-      const demo = example(page, variant);
-      await expect(demo.locator(".phi-slider__badge")).toHaveCount(variant === "range" ? 2 : 1);
-      for (const badge of await demo.locator(".phi-slider__badge").all()) {
-        await expect(badge).toHaveCSS("background-color", contrast);
-        await expect(badge).toHaveCSS("color", inverse);
+test("uses contrasting badge colors and neutral disabled badges in both themes", async ({ page }) => {
+  for (const mode of ["light", "dark"]) {
+    await test.step(mode, async () => {
+      if (mode === "dark") await page.getByRole("button", { name: "Toggle theme" }).first().click();
+      await expect(page.locator("html")).toHaveAttribute("data-mode", mode);
+      const preview = example(page, "preview");
+      await expect(preview.getByRole("slider")).toBeVisible();
+      const contrast = await tokenColor(preview, "--color-phi-contrast");
+      const inverse = await tokenColor(preview, "--text-color-phi-inverse");
+      const fill = await tokenColor(preview, "--color-phi-fill");
+      const text = await tokenColor(preview, "--text-color-phi-default");
+      const overlay = await tokenColor(preview, "--color-phi-overlay");
+      for (const variant of ["preview", "range", "small"]) {
+        const demo = example(page, variant);
+        await expect(demo.locator(".phi-slider__badge")).toHaveCount(variant === "range" ? 2 : 1);
+        for (const badge of await demo.locator(".phi-slider__badge").all()) {
+          await expect(badge).toHaveCSS("background-color", contrast);
+          await expect(badge).toHaveCSS("color", inverse);
+        }
+        await expect(demo.locator(".phi-slider__indicator")).toHaveCSS("background-color", overlay);
       }
-      await expect(demo.locator(".phi-slider__indicator")).toHaveCSS("background-color", overlay);
-    }
-    const disabled = example(page, "disabled").getByRole("slider", { name: "Disabled", exact: true });
-    await expect(disabled.locator(".phi-slider__badge")).toHaveCSS("background-color", fill);
-    await expect(disabled.locator(".phi-slider__badge")).toHaveCSS("color", text);
-    const readOnly = example(page, "disabled").getByRole("slider", { name: "Read only", exact: true });
-    await expect(readOnly.locator(".phi-slider__badge")).toHaveCSS("background-color", contrast);
-    await expect(readOnly.locator(".phi-slider__badge")).toHaveCSS("color", inverse);
-    const reactive = example(page, "availability");
-    const badge = reactive.locator(".phi-slider__badge");
-    await reactive.getByRole("button", { name: "Disable slider", exact: true }).click();
-    await expect(badge).toHaveCSS("background-color", fill);
-    await expect(badge).toHaveCSS("color", text);
-    await reactive.getByRole("button", { name: "Enable slider", exact: true }).click();
-    await expect(badge).toHaveCSS("background-color", contrast);
-    await expect(badge).toHaveCSS("color", inverse);
-  });
-}
+      const disabled = example(page, "disabled").getByRole("slider", { name: "Disabled", exact: true });
+      await expect(disabled.locator(".phi-slider__badge")).toHaveCSS("background-color", fill);
+      await expect(disabled.locator(".phi-slider__badge")).toHaveCSS("color", text);
+      const readOnly = example(page, "disabled").getByRole("slider", { name: "Read only", exact: true });
+      await expect(readOnly.locator(".phi-slider__badge")).toHaveCSS("background-color", contrast);
+      await expect(readOnly.locator(".phi-slider__badge")).toHaveCSS("color", inverse);
+      const reactive = example(page, "availability");
+      const badge = reactive.locator(".phi-slider__badge");
+      await reactive.getByRole("button", { name: "Disable slider", exact: true }).click();
+      await expect(badge).toHaveCSS("background-color", fill);
+      await expect(badge).toHaveCSS("color", text);
+      await reactive.getByRole("button", { name: "Enable slider", exact: true }).click();
+      await expect(badge).toHaveCSS("background-color", contrast);
+      await expect(badge).toHaveCSS("color", inverse);
+    });
+  }
+});
 
-test("supports controlled numeric values, keyboard changes, and commit events", async ({ page }) => {
-  const ids = await page.locator(".phi-slider [id], .phi-slider[id]").evaluateAll(elements => elements.map(element => element.id));
-  expect(new Set(ids).size).toBe(ids.length);
-  const preview = example(page, "preview");
-  const thumb = preview.getByRole("slider", { name: "Volume", exact: true });
-  await expect(thumb).toHaveAttribute("aria-valuenow", "40");
-  await thumb.focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(thumb).toHaveAttribute("aria-valuenow", "41");
-  await expect(preview.getByLabel("Selected volume")).toHaveText("41");
-  await expect(preview.getByLabel("Change events")).toHaveText("1 changes; 1 completed");
-  await expect(preview.getByLabel("Completed volume")).toHaveText("41");
-  await page.keyboard.press("Home");
-  await expect(thumb).toHaveAttribute("aria-valuenow", "0");
-  await page.keyboard.press("End");
-  await expect(thumb).toHaveAttribute("aria-valuenow", "100");
-  await page.keyboard.press("PageDown");
-  await expect(thumb).toHaveAttribute("aria-valuenow", "90");
+test("updates scalar, range, and formatted values from the keyboard", async ({ page }) => {
+  await test.step("supports controlled numeric values, keyboard changes, and commit events", async () => {
+    const ids = await page.locator(".phi-slider [id], .phi-slider[id]").evaluateAll(elements => elements.map(element => element.id));
+    expect(new Set(ids).size).toBe(ids.length);
+    const preview = example(page, "preview");
+    const thumb = preview.getByRole("slider", { name: "Volume", exact: true });
+    await expect(thumb).toHaveAttribute("aria-valuenow", "40");
+    await thumb.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(thumb).toHaveAttribute("aria-valuenow", "41");
+    await expect(preview.getByLabel("Selected volume")).toHaveText("41");
+    await expect(preview.getByLabel("Change events")).toHaveText("1 changes; 1 completed");
+    await expect(preview.getByLabel("Completed volume")).toHaveText("41");
+    await page.keyboard.press("Home");
+    await expect(thumb).toHaveAttribute("aria-valuenow", "0");
+    await page.keyboard.press("End");
+    await expect(thumb).toHaveAttribute("aria-valuenow", "100");
+    await page.keyboard.press("PageDown");
+    await expect(thumb).toHaveAttribute("aria-valuenow", "90");
+  });
+
+  await test.step("names both range thumbs and keeps them in order", async () => {
+    const range = example(page, "range");
+    const lower = range.getByRole("slider", { name: "Minimum price", exact: true });
+    const upper = range.getByRole("slider", { name: "Maximum price", exact: true });
+    await lower.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(range.getByLabel("Selected range")).toHaveText("26, 75");
+    await page.keyboard.press("End");
+    await expect(lower).toHaveAttribute("aria-valuenow", "75");
+    await expect(upper).toHaveAttribute("aria-valuenow", "75");
+  });
+
+  await test.step("formats visible and accessible values and honors step", async () => {
+    const formatted = example(page, "formatted");
+    const thumb = formatted.getByRole("slider", { name: "Budget", exact: true });
+    await expect(thumb).toHaveAttribute("aria-valuetext", "$250");
+    await expect(formatted.locator(".phi-slider__badge")).toHaveText("$250");
+    await expect(formatted.locator(".phi-slider__limits")).toHaveText("$0$500");
+    await thumb.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(thumb).toHaveAttribute("aria-valuetext", "$260");
+    await expect(example(page, "small").locator(".phi-slider__frame")).toHaveCSS("height", "24px");
+  });
 });
 
 test("fills the track at both ends and centers the grips", async ({ page }) => {
@@ -106,18 +134,6 @@ test("fills the track at both ends and centers the grips", async ({ page }) => {
   expect(measured.endGap).toBeCloseTo(0, 0);
 });
 
-test("names both range thumbs and keeps them in order", async ({ page }) => {
-  const range = example(page, "range");
-  const lower = range.getByRole("slider", { name: "Minimum price", exact: true });
-  const upper = range.getByRole("slider", { name: "Maximum price", exact: true });
-  await lower.focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(range.getByLabel("Selected range")).toHaveText("26, 75");
-  await page.keyboard.press("End");
-  await expect(lower).toHaveAttribute("aria-valuenow", "75");
-  await expect(upper).toHaveAttribute("aria-valuenow", "75");
-});
-
 test("supports pointer dragging and reports the completed value", async ({ page }) => {
   const preview = example(page, "preview");
   const thumb = preview.getByRole("slider", { name: "Volume", exact: true });
@@ -133,30 +149,31 @@ test("supports pointer dragging and reports the completed value", async ({ page 
   await expect(preview.getByLabel("Change events")).toContainText("1 completed");
 });
 
-test("formats visible and accessible values and honors step", async ({ page }) => {
-  const formatted = example(page, "formatted");
-  const thumb = formatted.getByRole("slider", { name: "Budget", exact: true });
-  await expect(thumb).toHaveAttribute("aria-valuetext", "$250");
-  await expect(formatted.locator(".phi-slider__badge")).toHaveText("$250");
-  await expect(formatted.locator(".phi-slider__limits")).toHaveText("$0$500");
-  await thumb.focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(thumb).toHaveAttribute("aria-valuetext", "$260");
-  await expect(example(page, "small").locator(".phi-slider__frame")).toHaveCSS("height", "24px");
-});
+test("honors keyboard restrictions and direction", async ({ page }) => {
+  await test.step("keeps disabled and read-only values unchanged", async () => {
+    const disabled = example(page, "disabled").getByRole("slider", { name: "Disabled", exact: true });
+    await expect(disabled).toHaveAttribute("aria-disabled", "true");
+    await expect(disabled).not.toHaveAttribute("tabindex", "0");
+    const readOnly = example(page, "disabled").getByRole("slider", { name: "Read only", exact: true });
+    await readOnly.focus();
+    await expect(readOnly).toHaveCSS("outline-style", "solid");
+    await expect(readOnly).toHaveAttribute("aria-readonly", "true");
+    await expect(readOnly).toHaveAttribute("aria-invalid", "true");
+    await expect(readOnly).toHaveAccessibleDescription("This value is fixed until the account is verified.");
+    await page.keyboard.press("ArrowRight");
+    await expect(readOnly).toHaveAttribute("aria-valuenow", "50");
+  });
 
-test("keeps disabled and read-only values unchanged", async ({ page }) => {
-  const disabled = example(page, "disabled").getByRole("slider", { name: "Disabled", exact: true });
-  await expect(disabled).toHaveAttribute("aria-disabled", "true");
-  await expect(disabled).not.toHaveAttribute("tabindex", "0");
-  const readOnly = example(page, "disabled").getByRole("slider", { name: "Read only", exact: true });
-  await readOnly.focus();
-  await expect(readOnly).toHaveCSS("outline-style", "solid");
-  await expect(readOnly).toHaveAttribute("aria-readonly", "true");
-  await expect(readOnly).toHaveAttribute("aria-invalid", "true");
-  await expect(readOnly).toHaveAccessibleDescription("This value is fixed until the account is verified.");
-  await page.keyboard.press("ArrowRight");
-  await expect(readOnly).toHaveAttribute("aria-valuenow", "50");
+  await test.step("reverses keyboard direction in RTL and keeps the grip centered", async () => {
+    const root = example(page, "rtl");
+    const thumb = root.getByRole("slider", { name: "RTL volume", exact: true });
+    await thumb.focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(thumb).toHaveAttribute("aria-valuenow", "41");
+    const measured = await geometry(root);
+    expect(measured.gripOffset).toBeCloseTo(0, 0);
+    expect(measured.endGap).toBeCloseTo(0, 0);
+  });
 });
 
 test("submits native form values and resets an uncontrolled slider", async ({ page }) => {
@@ -170,7 +187,7 @@ test("submits native form values and resets an uncontrolled slider", async ({ pa
   await expect(thumb).toHaveAttribute("aria-valuenow", "30");
 });
 
-test("resets only the associated form when it differs from the ancestor", async ({ page }) => {
+test("resets only the associated form when it differs from the ancestor", { tag: "@smoke" }, async ({ page }) => {
   const form = example(page, "external-form");
   const thumb = form.getByRole("slider", { name: "External gain", exact: true });
   await thumb.focus();
@@ -186,7 +203,7 @@ test("resets only the associated form when it differs from the ancestor", async 
   await expect(form.getByLabel("Submitted values")).toHaveText('[["external-gain","30"]]');
 });
 
-test("honors canceled reset after an actual reset-button click", async ({ page }) => {
+test("honors canceled reset after an actual reset-button click", { tag: "@smoke" }, async ({ page }) => {
   const form = example(page, "canceled-reset");
   const thumb = form.getByRole("slider", { name: "Retained gain", exact: true });
   await thumb.focus();
@@ -221,17 +238,6 @@ test("clamps changed bounds and gaps, snaps step changes, and retains the new va
   expect(measured.thumbEndGap).toBeGreaterThanOrEqual(-0.5);
 });
 
-test("reverses keyboard direction in RTL and keeps the grip centered", async ({ page }) => {
-  const root = example(page, "rtl");
-  const thumb = root.getByRole("slider", { name: "RTL volume", exact: true });
-  await thumb.focus();
-  await page.keyboard.press("ArrowLeft");
-  await expect(thumb).toHaveAttribute("aria-valuenow", "41");
-  const measured = await geometry(root);
-  expect(measured.gripOffset).toBeCloseTo(0, 0);
-  expect(measured.endGap).toBeCloseTo(0, 0);
-});
-
 test("keeps offset-minimum event payloads and native form values consistent", async ({ page }) => {
   const form = example(page, "decimal");
   const thumb = form.getByRole("slider", { name: "Rate", exact: true });
@@ -264,7 +270,7 @@ test("keeps offset-minimum event payloads and native form values consistent", as
   await expect(fractional).toHaveAttribute("aria-valuenow", "0.9");
 });
 
-test("drops completion values from a canceled drag before reset and re-enable", async ({ page }) => {
+test("drops completion values from a canceled drag before reset and re-enable", { tag: "@smoke" }, async ({ page }) => {
   const form = example(page, "availability");
   const thumb = form.getByRole("slider", { name: "Availability", exact: true });
   await thumb.scrollIntoViewIfNeeded();

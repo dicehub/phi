@@ -39,7 +39,7 @@ const stubTracker = async (context: BrowserContext) => {
 };
 
 for (const hostname of ["phi-ui.com", "www.phi-ui.com"]) {
-  test(`tracks completed navigation once on ${hostname}, including Back and Forward`, async ({ context, page, baseURL }) => {
+  test(`tracks completed navigation once on ${hostname}, including Back and Forward`, { tag: "@smoke" }, async ({ context, page, baseURL }) => {
     const pageviews = await stubTracker(context);
     const origin = `https://${hostname}`;
     await context.route(`${origin}/**`, async (route) => {

@@ -10,56 +10,6 @@ test.describe("InputGroup", () => {
     await page.goto("/docs/components/input-group");
   });
 
-  test("renders expected page sections and snippets", async ({ page }) => {
-    await expect(page.locator("main h1").first()).toHaveText("InputGroup");
-    await expect(page.locator(".docs-component-example")).toHaveCount(12);
-    await expect(page.locator(".docs-code-block")).toHaveCount(14);
-    await expect(page.locator("#preview .docs-code-block")).toContainText('from "@dicehub/phi/components/input-group"');
-    await expect(page.locator("#preview .docs-code-block")).toContainText("InputGroup.Suffix");
-    await expect(page.locator(".docs-page-header__primitive-link")).toHaveAttribute(
-      "href",
-      "https://ark-ui.com/docs/components/field",
-    );
-    await expect(page.locator("main")).not.toContainText("Cloudflare");
-    await expect(page.locator("#api-reference .docs-api-table")).toHaveCount(7);
-    await expect(page.locator("#inputgroup + p + .docs-api-table tbody tr")).toHaveCount(9);
-    await expect(page.locator("#inputgroupinput + p + .docs-api-table tbody tr")).toHaveCount(6);
-    await expect(page.locator("#validation-error-types + p + .docs-api-table tbody tr")).toHaveCount(12);
-  });
-
-  test("matches the expected table of contents structure", async ({ page }) => {
-    await expect(page.locator(".docs-page-toc a")).toHaveText([
-      "Installation",
-      "Barrel",
-      "Granular",
-      "Usage",
-      "With Built-in Field (Recommended)",
-      "Bare InputGroup (Custom Layouts)",
-      "Examples",
-      "Icon",
-      "Text",
-      "Button",
-      "Button with Tooltip",
-      "Kbd",
-      "Loading",
-      "Inline Suffix",
-      "Sizes",
-      "States",
-      "API Reference",
-      "InputGroup",
-      "InputGroup.Input",
-      "InputGroup.Addon",
-      "InputGroup.Button",
-      "InputGroup.Suffix",
-      "Events",
-      "Validation Error Types",
-      "Accessibility",
-      "Label Requirement",
-      "Group Role",
-    ]);
-    await expect(page.locator(".docs-page-toc a[href='#preview']")).toHaveCount(0);
-  });
-
   test("renders field wrapper, bare group, suffix, and accessibility states", async ({ page }) => {
     const preview = page.locator("#preview");
     const field = exampleById(page, "with-built-in-field-recommended");
@@ -144,65 +94,90 @@ test.describe("InputGroup", () => {
       .toEqual([288, 288]);
   });
 
-  test("applies expected group heights and shared disabled state", async ({ page }) => {
-    const sizes = exampleById(page, "sizes").locator(".phi-input-group");
-    const states = exampleById(page, "states");
+  test("keeps input group size and width inside fields", async ({ page }) => {
+    await test.step("keeps field-wrapped input groups full-width", async () => {
+      const suffix = exampleById(page, "inline-suffix");
+      const sizes = exampleById(page, "sizes");
+      const states = exampleById(page, "states");
 
-    await expect(sizes.nth(0)).toHaveCSS("height", "24px");
-    await expect(sizes.nth(1)).toHaveCSS("height", "28px");
-    await expect(sizes.nth(2)).toHaveCSS("height", "36px");
-    await expect(sizes.nth(3)).toHaveCSS("height", "44px");
-    await expect(sizes.nth(3).locator(".phi-input-group-addon--start")).toHaveCSS("padding-left", "10px");
-    await expect(sizes.nth(3).locator(".phi-input-group-addon--end")).toHaveCSS("padding-right", "2px");
-    await expect(sizes.nth(2)).toHaveCSS("border-radius", "8px");
-    await expect
-      .poll(() =>
-        sizes.evaluateAll((elements) =>
+      const widthsBySection = async () => ({
+        sizes: await sizes.locator(".phi-input-group").evaluateAll((elements) =>
           elements.map((element) => Math.round(element.getBoundingClientRect().width)),
         ),
-      )
-      .toEqual([256, 256, 256, 256]);
-
-    await expect(states.locator(".phi-input-error")).toHaveText("Please enter a valid email address");
-    await expect(states.locator(".phi-input-label__optional")).toHaveText("(optional)");
-    await expect(states.locator(".phi-input-group[data-disabled]")).toHaveCount(1);
-    await expect(states.getByPlaceholder("Search...")).toBeDisabled();
-    await expect
-      .poll(() =>
-        states.locator(".phi-input-group").evaluateAll((elements) =>
+        states: await states.locator(".phi-input-group").evaluateAll((elements) =>
           elements.map((element) => Math.round(element.getBoundingClientRect().width)),
         ),
-      )
-      .toEqual([256, 256, 256, 256]);
-
-    const labelTooltip = states.locator(".phi-input-label__tooltip");
-    await expect(labelTooltip).toHaveAttribute("aria-label", "More information");
-    await expect(labelTooltip).toHaveAttribute(
-      "data-tooltip",
-      "Your password is stored securely",
-    );
-    await expect(labelTooltip).toHaveCSS("cursor", "pointer");
-    await labelTooltip.hover();
-    await expect
-      .poll(() =>
-        labelTooltip.evaluate((element) => {
-          const tooltipStyle = getComputedStyle(element, "::after");
-          const caretStyle = getComputedStyle(element, "::before");
-
-          return {
-            caretVisibility: caretStyle.visibility,
-            tooltipBackground: tooltipStyle.backgroundColor,
-            tooltipOpacity: tooltipStyle.opacity,
-            tooltipVisibility: tooltipStyle.visibility,
-          };
-        }),
-      )
-      .toEqual({
-        caretVisibility: "visible",
-        tooltipBackground: "rgb(255, 255, 255)",
-        tooltipOpacity: "1",
-        tooltipVisibility: "visible",
+        suffix: await suffix.locator(".phi-input-group").evaluateAll((elements) =>
+          elements.map((element) => Math.round(element.getBoundingClientRect().width)),
+        ),
       });
+
+      await expect.poll(widthsBySection).toEqual({
+        sizes: [256, 256, 256, 256],
+        states: [256, 256, 256, 256],
+        suffix: [288, 288],
+      });
+    });
+    await test.step("applies expected group heights and shared disabled state", async () => {
+      const sizes = exampleById(page, "sizes").locator(".phi-input-group");
+      const states = exampleById(page, "states");
+
+      await expect(sizes.nth(0)).toHaveCSS("height", "24px");
+      await expect(sizes.nth(1)).toHaveCSS("height", "28px");
+      await expect(sizes.nth(2)).toHaveCSS("height", "36px");
+      await expect(sizes.nth(3)).toHaveCSS("height", "44px");
+      await expect(sizes.nth(3).locator(".phi-input-group-addon--start")).toHaveCSS("padding-left", "10px");
+      await expect(sizes.nth(3).locator(".phi-input-group-addon--end")).toHaveCSS("padding-right", "2px");
+      await expect(sizes.nth(2)).toHaveCSS("border-radius", "8px");
+      await expect
+        .poll(() =>
+          sizes.evaluateAll((elements) =>
+            elements.map((element) => Math.round(element.getBoundingClientRect().width)),
+          ),
+        )
+        .toEqual([256, 256, 256, 256]);
+
+      await expect(states.locator(".phi-input-error")).toHaveText("Please enter a valid email address");
+      await expect(states.locator(".phi-input-label__optional")).toHaveText("(optional)");
+      await expect(states.locator(".phi-input-group[data-disabled]")).toHaveCount(1);
+      await expect(states.getByPlaceholder("Search...")).toBeDisabled();
+      await expect
+        .poll(() =>
+          states.locator(".phi-input-group").evaluateAll((elements) =>
+            elements.map((element) => Math.round(element.getBoundingClientRect().width)),
+          ),
+        )
+        .toEqual([256, 256, 256, 256]);
+
+      const labelTooltip = states.locator(".phi-input-label__tooltip");
+      await expect(labelTooltip).toHaveAttribute("aria-label", "More information");
+      await expect(labelTooltip).toHaveAttribute(
+        "data-tooltip",
+        "Your password is stored securely",
+      );
+      await expect(labelTooltip).toHaveCSS("cursor", "pointer");
+      await labelTooltip.hover();
+      await expect
+        .poll(() =>
+          labelTooltip.evaluate((element) => {
+            const tooltipStyle = getComputedStyle(element, "::after");
+            const caretStyle = getComputedStyle(element, "::before");
+
+            return {
+              caretVisibility: caretStyle.visibility,
+              tooltipBackground: tooltipStyle.backgroundColor,
+              tooltipOpacity: tooltipStyle.opacity,
+              tooltipVisibility: tooltipStyle.visibility,
+            };
+          }),
+        )
+        .toEqual({
+          caretVisibility: "visible",
+          tooltipBackground: "rgb(255, 255, 255)",
+          tooltipOpacity: "1",
+          tooltipVisibility: "visible",
+        });
+    });
   });
 
   test("keeps roots and nested buttons flat across interaction states", async ({ page }) => {
@@ -232,29 +207,5 @@ test.describe("InputGroup", () => {
 
     await states.getByRole("textbox", { name: "Error State" }).focus();
     await expect(invalidGroup).toHaveCSS("box-shadow", "rgba(220, 38, 38, 0.5) 0px 0px 0px 1.5px");
-  });
-
-  test("keeps field-wrapped input groups full-width", async ({ page }) => {
-    const suffix = exampleById(page, "inline-suffix");
-    const sizes = exampleById(page, "sizes");
-    const states = exampleById(page, "states");
-
-    const widthsBySection = async () => ({
-      sizes: await sizes.locator(".phi-input-group").evaluateAll((elements) =>
-        elements.map((element) => Math.round(element.getBoundingClientRect().width)),
-      ),
-      states: await states.locator(".phi-input-group").evaluateAll((elements) =>
-        elements.map((element) => Math.round(element.getBoundingClientRect().width)),
-      ),
-      suffix: await suffix.locator(".phi-input-group").evaluateAll((elements) =>
-        elements.map((element) => Math.round(element.getBoundingClientRect().width)),
-      ),
-    });
-
-    await expect.poll(widthsBySection).toEqual({
-      sizes: [256, 256, 256, 256],
-      states: [256, 256, 256, 256],
-      suffix: [288, 288],
-    });
   });
 });

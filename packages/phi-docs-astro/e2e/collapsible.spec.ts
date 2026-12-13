@@ -5,70 +5,40 @@ test.describe("Collapsible", () => {
     await page.goto("/docs/components/collapsible");
   });
 
-  test("renders preview with code", async ({ page }) => {
-    const preview = page.locator("#preview");
-    const trigger = preview.getByRole("button", { name: "What is Phi?" });
-    const snippet = preview.locator(".docs-code-block pre");
+  test("renders the collapsible preview and example snippets", async ({ page }) => {
+    await test.step("renders preview with code", async () => {
+      const preview = page.locator("#preview");
+      const trigger = preview.getByRole("button", { name: "What is Phi?" });
+      const snippet = preview.locator(".docs-code-block pre");
 
-    await expect(preview.locator(".phi-collapsible")).toHaveCount(1);
-    await expect(trigger).toHaveAttribute("aria-expanded", "true");
-    await expect(trigger).toHaveCSS("font-size", "16px");
-    await expect(trigger.locator(".phi-collapsible-default-trigger__icon-frame")).toHaveCSS("width", "16px");
-    await expect(trigger.locator(".phi-collapsible-default-trigger__icon")).toHaveCSS("width", "12px");
-    const panel = preview.locator(".phi-collapsible-default-panel");
-    await expect(panel).toHaveCSS("overflow-y", "hidden");
-    await expect(panel).toHaveCSS("animation-duration", "0.1s");
-    await expect(panel.locator(".phi-collapsible-default-panel__content")).toContainText("Phi is a Vue component library.");
-    await expect(snippet).toContainText('from "@dicehub/phi/components/collapsible"');
-    await expect(snippet).toContainText("v-model:open");
-    await expect(snippet).toContainText("Collapsible.DefaultTrigger");
-    await expect(snippet).toContainText("Collapsible.DefaultPanel");
-    await expect(page.locator("main")).not.toContainText("Cloudflare");
-  });
+      await expect(preview.locator(".phi-collapsible")).toHaveCount(1);
+      await expect(trigger).toHaveAttribute("aria-expanded", "true");
+      await expect(trigger).toHaveCSS("font-size", "16px");
+      await expect(trigger.locator(".phi-collapsible-default-trigger__icon-frame")).toHaveCSS("width", "16px");
+      await expect(trigger.locator(".phi-collapsible-default-trigger__icon")).toHaveCSS("width", "12px");
+      const panel = preview.locator(".phi-collapsible-default-panel");
+      await expect(panel).toHaveCSS("overflow-y", "hidden");
+      await expect(panel).toHaveCSS("animation-duration", "0.1s");
+      await expect(panel.locator(".phi-collapsible-default-panel__content")).toContainText("Phi is a Vue component library.");
+      await expect(snippet).toContainText('from "@dicehub/phi/components/collapsible"');
+      await expect(snippet).toContainText("v-model:open");
+      await expect(snippet).toContainText("Collapsible.DefaultTrigger");
+      await expect(snippet).toContainText("Collapsible.DefaultPanel");
+      await expect(page.locator("main")).not.toContainText("Cloudflare");
+    });
+    await test.step("renders every example with a corresponding snippet", async () => {
+      const examples = page.locator("#examples");
 
-  test("matches the expected table of contents structure", async ({ page }) => {
-    const toc = page.locator(".docs-page-toc");
-
-    await expect(toc.locator("a")).toHaveText([
-      "Installation",
-      "Barrel",
-      "Granular",
-      "Usage",
-      "With Default Styling",
-      "Custom Trigger",
-      "Examples",
-      "Basic",
-      "Multiple Items",
-      "Custom Trigger",
-      "Keep Mounted",
-      "Accordion Pattern",
-      "Sub-components",
-      "API Reference",
-      "Collapsible.Root",
-      "Collapsible.Trigger",
-      "Collapsible.Panel",
-      "Collapsible.DefaultTrigger",
-      "Collapsible.DefaultPanel",
-    ]);
-    await expect(toc.locator("a[href='#preview']")).toHaveCount(0);
-    await expect(toc.locator("a[href='#installation'] + ul a")).toHaveCount(2);
-    await expect(toc.locator("a[href='#usage'] + ul a")).toHaveCount(2);
-    await expect(toc.locator("a[href='#examples'] + ul a")).toHaveCount(5);
-    await expect(toc.locator("a[href='#api-reference'] + ul a")).toHaveCount(5);
-  });
-
-  test("renders every example with a corresponding snippet", async ({ page }) => {
-    const examples = page.locator("#examples");
-
-    await expect(examples.getByRole("heading", { name: "Basic" })).toBeVisible();
-    await expect(examples.getByRole("heading", { name: "Multiple Items" })).toBeVisible();
-    await expect(examples.getByRole("heading", { name: "Custom Trigger" })).toBeVisible();
-    await expect(examples.getByRole("heading", { name: "Keep Mounted" })).toBeVisible();
-    await expect(examples.getByRole("heading", { name: "Accordion Pattern" })).toBeVisible();
-    await expect(examples.locator(".docs-component-example")).toHaveCount(5);
-    await expect(examples.locator(".docs-code-block")).toHaveCount(5);
-    await expect(examples.locator(".docs-code-block").filter({ hasText: "v-model:open" })).toHaveCount(4);
-    await expect(examples.locator(".docs-code-block").filter({ hasText: "v-for" })).toHaveCount(1);
+      await expect(examples.getByRole("heading", { name: "Basic" })).toBeVisible();
+      await expect(examples.getByRole("heading", { name: "Multiple Items" })).toBeVisible();
+      await expect(examples.getByRole("heading", { name: "Custom Trigger" })).toBeVisible();
+      await expect(examples.getByRole("heading", { name: "Keep Mounted" })).toBeVisible();
+      await expect(examples.getByRole("heading", { name: "Accordion Pattern" })).toBeVisible();
+      await expect(examples.locator(".docs-component-example")).toHaveCount(5);
+      await expect(examples.locator(".docs-code-block")).toHaveCount(5);
+      await expect(examples.locator(".docs-code-block").filter({ hasText: "v-model:open" })).toHaveCount(4);
+      await expect(examples.locator(".docs-code-block").filter({ hasText: "v-for" })).toHaveCount(1);
+    });
   });
 
   test("supports basic, multiple, custom trigger, keep mounted, and accordion interactions", async ({ page }) => {

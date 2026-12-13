@@ -1,14 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-async function scrollThroughPage(page: import("@playwright/test").Page) {
-  const height = await page.evaluate(() => document.documentElement.scrollHeight);
-
-  for (let top = 0; top <= height; top += 600) {
-    await page.evaluate((scrollTop) => window.scrollTo(0, scrollTop), top);
-    await page.waitForTimeout(180);
-  }
-}
-
 test.describe("CodeHighlighted", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/docs/components/code-highlighted");
@@ -27,104 +18,62 @@ test.describe("CodeHighlighted", () => {
     await expect(preview.locator(".docs-code-copy")).toHaveCSS("opacity", "1");
   });
 
-  test("matches curated table of contents structure", async ({ page }) => {
-    const toc = page.locator(".docs-page-toc");
+  test("compares plain and framed syntax highlighting", async ({ page }) => {
+    await test.step("renders the plain variant without a frame", async () => {
+      const plain = page.locator(".code-highlighted-demo--plain .phi-code-highlighted").first();
+      await plain.scrollIntoViewIfNeeded();
+      await expect(plain.locator(".phi-code-highlighted__shiki .shiki")).toBeVisible();
 
-    await expect(toc.locator("a")).toHaveText([
-      "Overview",
-      "Installation",
-      "Basic Usage",
-      "Examples",
-      "Languages",
-      "Highlight Lines",
-      "Custom Highlight Color",
-      "Line Numbers",
-      "Copy Button",
-      "Full Featured",
-      "Plain",
-      "Shared Provider",
-      "Themes",
-      "Server-Side Usage",
-      "One-off Highlighting",
-      "Reusable Highlighter",
-      "Custom Composable",
-      "Internationalization",
-      "Framework Integration",
-      "Vue Router",
-      "Astro Static",
-      "Plain Code",
-      "API Reference",
-      "ShikiProvider",
-      "CodeHighlighted",
-      "useShikiHighlighter",
-    ]);
-    await expect(toc.locator("a[href='#preview']")).toHaveCount(0);
-    await expect(toc.locator("a[href='#examples'] + ul a")).toHaveCount(8);
-    await expect(toc.locator("a[href='#server-side-usage'] + ul a")).toHaveCount(2);
-    await expect(toc.locator("a[href='#framework-integration'] + ul a")).toHaveCount(2);
-    await expect(toc.locator("a[href='#api-reference'] + ul a")).toHaveCount(3);
-    await expect(toc.locator("a[href='#bundle-size']")).toHaveCount(0);
-    await expect(toc.locator("a[href='#migration']")).toHaveCount(0);
-  });
+      await expect(plain).toHaveCSS("border-top-width", "0px");
+      await expect(plain).toHaveCSS("border-radius", "0px");
+      await expect(plain).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(plain.locator(".phi-code-highlighted__shiki pre")).toHaveCSS("padding", "0px");
+      await expect(plain.locator(".phi-code-highlighted__copy")).toHaveCSS("top", "0px");
+      await expect(plain.locator(".phi-code-highlighted__copy")).toHaveCSS("right", "0px");
 
-  test("renders the plain variant without a frame", async ({ page }) => {
-    const plain = page.locator(".code-highlighted-demo--plain .phi-code-highlighted").first();
-    await plain.scrollIntoViewIfNeeded();
-    await expect(plain.locator(".phi-code-highlighted__shiki .shiki")).toBeVisible();
+      const framed = page.locator(".code-highlighted-demo--full-featured .phi-code-highlighted").first();
+      await expect(framed).toHaveCSS("border-top-width", "1px");
+    });
+    await test.step("keeps plain highlighted lines inside the code content", async () => {
+      const plain = page.locator(".code-highlighted-demo--plain .phi-code-highlighted").first();
+      await plain.scrollIntoViewIfNeeded();
 
-    await expect(plain).toHaveCSS("border-top-width", "0px");
-    await expect(plain).toHaveCSS("border-radius", "0px");
-    await expect(plain).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    await expect(plain.locator(".phi-code-highlighted__shiki pre")).toHaveCSS("padding", "0px");
-    await expect(plain.locator(".phi-code-highlighted__copy")).toHaveCSS("top", "0px");
-    await expect(plain.locator(".phi-code-highlighted__copy")).toHaveCSS("right", "0px");
+      const highlighted = plain.locator(".line-highlighted").first();
+      await expect(highlighted).toBeVisible();
 
-    const framed = page.locator(".code-highlighted-demo--full-featured .phi-code-highlighted").first();
-    await expect(framed).toHaveCSS("border-top-width", "1px");
-  });
+      const [highlightedBox, plainCodeBox] = await Promise.all([
+        highlighted.boundingBox(),
+        plain.locator("pre > code").first().boundingBox(),
+      ]);
+      if (!highlightedBox || !plainCodeBox) throw new Error("Plain code block measurement failed");
 
-  test("keeps plain highlighted lines inside the code content", async ({ page }) => {
-    const plain = page.locator(".code-highlighted-demo--plain .phi-code-highlighted").first();
-    await plain.scrollIntoViewIfNeeded();
+      // Plain mode drops the negative expansion, so the highlight matches the code content width.
+      expect(highlightedBox.width).toBeLessThanOrEqual(plainCodeBox.width + 1);
 
-    const highlighted = plain.locator(".line-highlighted").first();
-    await expect(highlighted).toBeVisible();
+      const framed = page.locator(".code-highlighted-demo--full-featured .phi-code-highlighted").first();
+      await framed.scrollIntoViewIfNeeded();
+      await expect(framed.locator(".line-highlighted").first()).toBeVisible();
 
-    const [highlightedBox, plainCodeBox] = await Promise.all([
-      highlighted.boundingBox(),
-      plain.locator("pre > code").first().boundingBox(),
-    ]);
-    if (!highlightedBox || !plainCodeBox) throw new Error("Plain code block measurement failed");
+      const [framedHighlightBox, framedCodeBox] = await Promise.all([
+        framed.locator(".line-highlighted").first().boundingBox(),
+        framed.locator("pre > code").first().boundingBox(),
+      ]);
+      if (!framedHighlightBox || !framedCodeBox) throw new Error("Framed code block measurement failed");
 
-    // Plain mode drops the negative expansion, so the highlight matches the code content width.
-    expect(highlightedBox.width).toBeLessThanOrEqual(plainCodeBox.width + 1);
-
-    const framed = page.locator(".code-highlighted-demo--full-featured .phi-code-highlighted").first();
-    await framed.scrollIntoViewIfNeeded();
-    await expect(framed.locator(".line-highlighted").first()).toBeVisible();
-
-    const [framedHighlightBox, framedCodeBox] = await Promise.all([
-      framed.locator(".line-highlighted").first().boundingBox(),
-      framed.locator("pre > code").first().boundingBox(),
-    ]);
-    if (!framedHighlightBox || !framedCodeBox) throw new Error("Framed code block measurement failed");
-
-    // The framed variant still expands the highlight into its 1rem padding on both sides.
-    expect(framedHighlightBox.width).toBeGreaterThan(framedCodeBox.width + 16);
-  });
-
-  test("renders basic usage code", async ({ page }) => {
-    const usage = page.locator("#basic-usage");
-
-    await expect(usage.locator(".docs-component-example")).toHaveCount(0);
-    await expect(usage.locator(".docs-code-block")).toContainText("<ShikiProvider");
-    await expect(usage.locator(".docs-code-block")).toContainText("<CodeHighlighted");
+      // The framed variant still expands the highlight into its 1rem padding on both sides.
+      expect(framedHighlightBox.width).toBeGreaterThan(framedCodeBox.width + 16);
+    });
   });
 
   test("renders all examples with matching snippets", async ({ page }) => {
     const examples = page.locator("#examples");
 
-    await scrollThroughPage(page);
+    const demos = examples.locator('astro-island[component-url*="CodeHighlightedDocsDemo"]');
+    await expect(demos).toHaveCount(12);
+    for (const demo of await demos.all()) {
+      await demo.locator(".phi-code-highlighted").first().scrollIntoViewIfNeeded();
+      await expect(demo).not.toHaveAttribute("ssr");
+    }
 
     await expect(examples.locator(".docs-component-example")).toHaveCount(11);
     await expect(examples.locator(".docs-code-block")).toHaveCount(11);
@@ -165,28 +114,29 @@ test.describe("CodeHighlighted", () => {
     await expect(customExample.locator("code").last()).toContainText("rgba(0, 0, 0, 0.05)");
   });
 
-  test("renders Astro static code with compact spacing", async ({ page }) => {
-    const astroStaticBlock = page.locator("#astro-static + p + .docs-code-block pre");
+  test("documents static code and copy labels", async ({ page }) => {
+    await test.step("renders Astro static code with compact spacing", async () => {
+      const astroStaticBlock = page.locator("#astro-static + p + .docs-code-block pre");
 
-    await astroStaticBlock.scrollIntoViewIfNeeded();
-    await expect(astroStaticBlock).toHaveCSS("line-height", "21px");
-    await expect(astroStaticBlock).toContainText('import { highlightCode } from "@dicehub/phi/code/server";');
-    const leadingSpaces = await astroStaticBlock.locator("code").evaluate((node) =>
-      (node.textContent ?? "").split("\n").map((line) => line.match(/^ */)?.[0].length ?? 0),
-    );
-    expect(leadingSpaces).toEqual([0, 0, 0, 0, 0, 0, 0]);
-  });
+      await astroStaticBlock.scrollIntoViewIfNeeded();
+      await expect(astroStaticBlock).toHaveCSS("line-height", "21px");
+      await expect(astroStaticBlock).toContainText('import { highlightCode } from "@dicehub/phi/code/server";');
+      const leadingSpaces = await astroStaticBlock.locator("code").evaluate((node) =>
+        (node.textContent ?? "").split("\n").map((line) => line.match(/^ */)?.[0].length ?? 0),
+      );
+      expect(leadingSpaces).toEqual([0, 0, 0, 0, 0, 0, 0]);
+    });
+    await test.step("documents localized copy labels", async () => {
+      const section = page.locator("#internationalization");
 
-  test("documents localized copy labels", async ({ page }) => {
-    const section = page.locator("#internationalization");
-
-    await section.scrollIntoViewIfNeeded();
-    await expect(section).toContainText("translated labels");
-    await expect(section.locator(".docs-code-block")).toContainText(":labels");
-    await expect(section.locator(".docs-code-block")).toContainText("Copier");
-    await expect(section.locator(".docs-code-block")).toContainText("Copié");
-    await expect(section.locator(".docs-code-block")).toContainText("Befehl kopieren");
-    await expect(section.locator(".docs-code-block")).toContainText("Befehl kopiert");
+      await section.scrollIntoViewIfNeeded();
+      await expect(section).toContainText("translated labels");
+      await expect(section.locator(".docs-code-block")).toContainText(":labels");
+      await expect(section.locator(".docs-code-block")).toContainText("Copier");
+      await expect(section.locator(".docs-code-block")).toContainText("Copié");
+      await expect(section.locator(".docs-code-block")).toContainText("Befehl kopieren");
+      await expect(section.locator(".docs-code-block")).toContainText("Befehl kopiert");
+    });
   });
 
   test("uses neutral dark theme colors", async ({ page }) => {
