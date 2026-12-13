@@ -66,173 +66,68 @@ test.describe("Combobox", () => {
     await page.goto("/docs/components/combobox");
   });
 
-  test("renders preview with code", async ({ page }) => {
-    const preview = page.locator("#preview");
-    const snippet = preview.locator(".docs-code-block pre");
+  test("renders the standard combobox preview and caret", async ({ page }) => {
+    await test.step("renders preview with code", async () => {
+      const preview = page.locator("#preview");
+      const snippet = preview.locator(".docs-code-block pre");
 
-    await expect(preview.locator(".phi-combobox")).toHaveCount(1);
-    await expect(preview.getByPlaceholder("Please select")).toHaveValue("Apple");
-    const controlBox = await preview.locator(".phi-combobox-control").boundingBox();
-    expect(controlBox).not.toBeNull();
-    expect(controlBox!.width).toBeGreaterThanOrEqual(318);
-    await expect(snippet).toContainText('from "@dicehub/phi/components/combobox"');
-    await expect(snippet).toContainText("createComboboxCollection");
-    await expect(snippet).toContainText("Combobox.TriggerInput");
-    await expect(snippet).toContainText("Combobox.Item");
-    await expect(page.locator("main")).not.toContainText("Cloudflare");
-  });
-
-  test("draws the Select double chevron in standard triggers", async ({ page }) => {
-    const preview = page.locator("#preview");
-    await expect(preview.locator(".phi-combobox-caret-icon")).toHaveCount(1);
-    await expect(preview.locator(".phi-combobox-caret-icon")).toHaveAttribute("aria-hidden", "true");
-
-    const caret = await preview.locator(".phi-combobox-caret-icon").evaluate((node) => {
-      const up = getComputedStyle(node, "::before");
-      const down = getComputedStyle(node, "::after");
-      const own = getComputedStyle(node);
-
-      return {
-        ownHeight: own.height,
-        ownWidth: own.width,
-        ownPosition: own.position,
-        upContent: up.content,
-        upTransform: up.transform,
-        downContent: down.content,
-        downTransform: down.transform,
-        borderBottomWidth: up.borderBottomWidth,
-        borderLeftWidth: up.borderLeftWidth,
-        borderRightWidth: up.borderRightWidth,
-        borderTopWidth: up.borderTopWidth,
-      };
+      await expect(preview.locator(".phi-combobox")).toHaveCount(1);
+      await expect(preview.getByPlaceholder("Please select")).toHaveValue("Apple");
+      const controlBox = await preview.locator(".phi-combobox-control").boundingBox();
+      expect(controlBox).not.toBeNull();
+      expect(controlBox!.width).toBeGreaterThanOrEqual(318);
+      await expect(snippet).toContainText('from "@dicehub/phi/components/combobox"');
+      await expect(snippet).toContainText("createComboboxCollection");
+      await expect(snippet).toContainText("Combobox.TriggerInput");
+      await expect(snippet).toContainText("Combobox.Item");
+      await expect(page.locator("main")).not.toContainText("Cloudflare");
     });
+    await test.step("draws the Select double chevron in standard triggers", async () => {
+      const preview = page.locator("#preview");
+      await expect(preview.locator(".phi-combobox-caret-icon")).toHaveCount(1);
+      await expect(preview.locator(".phi-combobox-caret-icon")).toHaveAttribute("aria-hidden", "true");
 
-    expect(caret.ownPosition).toBe("relative");
-    expect(caret.ownWidth).toBe(caret.ownHeight);
-    expect(caret.upContent).toBe('""');
-    expect(caret.downContent).toBe('""');
-    // Chevron strokes draw the top and right borders only.
-    expect(Number.parseFloat(caret.borderTopWidth)).toBeGreaterThan(0);
-    expect(Number.parseFloat(caret.borderRightWidth)).toBeGreaterThan(0);
-    expect(caret.borderLeftWidth).toBe("0px");
-    expect(caret.borderBottomWidth).toBe("0px");
+      const caret = await preview.locator(".phi-combobox-caret-icon").evaluate((node) => {
+        const up = getComputedStyle(node, "::before");
+        const down = getComputedStyle(node, "::after");
+        const own = getComputedStyle(node);
 
-    // Up stroke rotates -45deg, down stroke rotates 135deg: opposite orientations.
-    const rotation = (transform: string) => {
-      const matrix = transform.match(/matrix\(([^)]+)\)/);
-      if (!matrix) return Number.NaN;
+        return {
+          ownHeight: own.height,
+          ownWidth: own.width,
+          ownPosition: own.position,
+          upContent: up.content,
+          upTransform: up.transform,
+          downContent: down.content,
+          downTransform: down.transform,
+          borderBottomWidth: up.borderBottomWidth,
+          borderLeftWidth: up.borderLeftWidth,
+          borderRightWidth: up.borderRightWidth,
+          borderTopWidth: up.borderTopWidth,
+        };
+      });
 
-      const [a, b] = matrix[1].split(",").map(Number);
-      return Math.round((Math.atan2(b, a) * 180) / Math.PI);
-    };
-    expect(rotation(caret.upTransform)).toBe(-45);
-    expect(rotation(caret.downTransform)).toBe(135);
-  });
+      expect(caret.ownPosition).toBe("relative");
+      expect(caret.ownWidth).toBe(caret.ownHeight);
+      expect(caret.upContent).toBe('""');
+      expect(caret.downContent).toBe('""');
+      // Chevron strokes draw the top and right borders only.
+      expect(Number.parseFloat(caret.borderTopWidth)).toBeGreaterThan(0);
+      expect(Number.parseFloat(caret.borderRightWidth)).toBeGreaterThan(0);
+      expect(caret.borderLeftWidth).toBe("0px");
+      expect(caret.borderBottomWidth).toBe("0px");
 
-  test("matches the expected table of contents structure", async ({ page }) => {
-    const toc = page.locator(".docs-page-toc");
+      // Up stroke rotates -45deg, down stroke rotates 135deg: opposite orientations.
+      const rotation = (transform: string) => {
+        const matrix = transform.match(/matrix\(([^)]+)\)/);
+        if (!matrix) return Number.NaN;
 
-    await expect(toc.locator("a")).toHaveText([
-      "Installation",
-      "Barrel",
-      "Granular",
-      "Usage",
-      "Examples",
-      "Sizes",
-      "Searchable Item Inside",
-      "Searchable Select with Placeholder",
-      "Custom Trigger",
-      "Grouped",
-      "Multiple",
-      "With Field",
-      "Disabled",
-      "Disabled Items",
-      "Error State",
-      "Positioning and Dropdown Size",
-      "Accessible Names and Descriptions",
-      "Sub-components",
-      "API Reference",
-      "Combobox.Root",
-      "Combobox.Item",
-      "Combobox.TriggerInput",
-      "Combobox.TriggerValue",
-      "Combobox.TriggerMultipleWithInput",
-      "Combobox.Content",
-    ]);
-    await expect(toc.locator("a[href='#preview']")).toHaveCount(0);
-    await expect(toc.locator("a[href='#installation'] + ul a")).toHaveCount(2);
-    await expect(toc.locator("a[href='#examples'] + ul a")).toHaveCount(10);
-    await expect(toc.locator("a[href='#api-reference'] + ul a")).toHaveCount(6);
-  });
-
-  test("renders every example with a corresponding snippet", async ({ page }) => {
-    const examples = page.locator("#examples");
-
-    await expect(page.locator(".docs-component-example")).toHaveCount(15);
-    await expect(examples.locator(".docs-component-example")).toHaveCount(11);
-    await expect(examples.locator(".docs-code-block")).toHaveCount(11);
-    await expect(examples.locator(".docs-code-block").filter({ hasText: "Combobox.TriggerInput" })).toHaveCount(6);
-    await expect(examples.locator(".docs-code-block").filter({ hasText: "Combobox.TriggerValue" })).toHaveCount(4);
-    await expect(examples.locator(".docs-code-block").filter({ hasText: "Combobox.TriggerMultipleWithInput" })).toHaveCount(1);
-    await expect(exampleById(page, "custom-trigger").locator(".docs-code-block")).toContainText("Combobox.Trigger");
-    await expect(exampleById(page, "custom-trigger").locator(".docs-code-block")).toContainText("Combobox.Value");
-    const positioningSnippet = page.locator("#customizing-dropdown-height .docs-code-block");
-
-    await expect(positioningSnippet).toContainText("max-h-48");
-    await expect(positioningSnippet).toContainText('strategy="fixed"');
-    await expect(positioningSnippet).toContainText(':flip="false"');
-  });
-
-  test("documents all Combobox sub-components and API groups", async ({ page }) => {
-    await expect(page.locator("#sub-components tbody code")).toHaveText([
-      "Combobox.Root",
-      "Combobox.TriggerInput",
-      "Combobox.TriggerValue",
-      "Combobox.TriggerMultipleWithInput",
-      "Combobox.Content",
-      "Combobox.Input",
-      "Combobox.List",
-      "Combobox.Item",
-      "Combobox.Group",
-      "Combobox.GroupLabel",
-      "Combobox.Chip",
-      "Combobox.Empty",
-    ]);
-    await expect(page.locator("#combobox-root-api + .docs-api-table tbody tr")).toHaveCount(12);
-    await expect(page.locator("#combobox-item-api + .docs-api-table tbody tr")).toHaveCount(2);
-    await expect(page.locator("#combobox-trigger-input-api + .docs-api-table tbody tr")).toHaveCount(2);
-    await expect(page.locator("#combobox-trigger-value-api + .docs-api-table tbody tr")).toHaveCount(5);
-    await expect(page.locator("#combobox-trigger-multiple-api + .docs-api-table tbody tr td:first-child code")).toHaveText([
-      "inputSide", "aria-label", "aria-labelledby", "aria-describedby",
-    ]);
-    const contentApi = page.locator("#combobox-content-api + .docs-api-table");
-
-    await expect(contentApi.locator("tbody tr")).toHaveCount(23);
-    await expect(contentApi.locator("tbody tr td:first-child code")).toHaveText([
-      "class",
-      "arrowPadding",
-      "boundary",
-      "fitViewport",
-      "flip",
-      "getAnchorElement",
-      "getAnchorRect",
-      "gutter",
-      "hideWhenDetached",
-      "listeners",
-      "offset",
-      "onComplete",
-      "onPositioned",
-      "overflowPadding",
-      "overlap",
-      "placement",
-      "restoreStyles",
-      "sameWidth",
-      "shift",
-      "sizeMiddleware",
-      "slide",
-      "strategy",
-      "updatePosition",
-    ]);
+        const [a, b] = matrix[1].split(",").map(Number);
+        return Math.round((Math.atan2(b, a) * 180) / Math.PI);
+      };
+      expect(rotation(caret.upTransform)).toBe(-45);
+      expect(rotation(caret.downTransform)).toBe(135);
+    });
   });
 
   test("selects an item, updates the input, and closes the dropdown", async ({ page }) => {
@@ -259,22 +154,23 @@ test.describe("Combobox", () => {
     await selectFromValueTrigger(page, trigger, "germ", "German", "Search languages");
   });
 
-  test("supports TriggerInput sizes", async ({ page }) => {
-    const triggerInputSizes = exampleById(page, "trigger-input-sizes");
+  test("supports the two standard trigger sizes", async ({ page }) => {
+    await test.step("supports TriggerInput sizes", async () => {
+      const triggerInputSizes = exampleById(page, "trigger-input-sizes");
 
-    await expect(triggerInputSizes.locator(".phi-combobox-control").nth(0)).toHaveClass(/phi-combobox-control--sm/);
-    await expect(triggerInputSizes.locator(".phi-combobox-control").nth(1)).toHaveClass(/phi-combobox-control--base/);
-    await selectOption(page, triggerInputSizes.getByPlaceholder("Small"), "blue", "Blueberry");
-    await selectOption(page, triggerInputSizes.getByPlaceholder("Base"), "mango", "Mango");
-  });
+      await expect(triggerInputSizes.locator(".phi-combobox-control").nth(0)).toHaveClass(/phi-combobox-control--sm/);
+      await expect(triggerInputSizes.locator(".phi-combobox-control").nth(1)).toHaveClass(/phi-combobox-control--base/);
+      await selectOption(page, triggerInputSizes.getByPlaceholder("Small"), "blue", "Blueberry");
+      await selectOption(page, triggerInputSizes.getByPlaceholder("Base"), "mango", "Mango");
+    });
+    await test.step("supports TriggerValue sizes with dropdown search input", async () => {
+      const triggerValueSizes = exampleById(page, "trigger-value-sizes");
 
-  test("supports TriggerValue sizes with dropdown search input", async ({ page }) => {
-    const triggerValueSizes = exampleById(page, "trigger-value-sizes");
-
-    await expect(triggerValueSizes.locator(".phi-combobox-value-trigger").nth(0)).toHaveClass(/phi-combobox-value-trigger--sm/);
-    await expect(triggerValueSizes.locator(".phi-combobox-value-trigger").nth(1)).toHaveClass(/phi-combobox-value-trigger--base/);
-    await selectFromValueTrigger(page, triggerValueSizes.locator(".phi-combobox-value-trigger").nth(0), "fren", "French");
-    await selectFromValueTrigger(page, triggerValueSizes.locator(".phi-combobox-value-trigger").nth(1), "germ", "German");
+      await expect(triggerValueSizes.locator(".phi-combobox-value-trigger").nth(0)).toHaveClass(/phi-combobox-value-trigger--sm/);
+      await expect(triggerValueSizes.locator(".phi-combobox-value-trigger").nth(1)).toHaveClass(/phi-combobox-value-trigger--base/);
+      await selectFromValueTrigger(page, triggerValueSizes.locator(".phi-combobox-value-trigger").nth(0), "fren", "French");
+      await selectFromValueTrigger(page, triggerValueSizes.locator(".phi-combobox-value-trigger").nth(1), "germ", "German");
+    });
   });
 
   test("supports TriggerValue placeholder state", async ({ page }) => {

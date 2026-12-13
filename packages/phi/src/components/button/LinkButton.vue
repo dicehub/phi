@@ -13,6 +13,7 @@ import Tooltip from "../tooltip/Tooltip.vue";
 import {
   BUTTON_DEFAULT_SHAPE,
   BUTTON_DEFAULT_SIZE,
+  disabledTitleAttrs,
   resolveButtonShape,
   resolveButtonSize,
   resolveButtonVariant,
@@ -86,7 +87,7 @@ export default defineComponent({
       resolvedShape.value !== "base" ? `phi-button--${resolvedShape.value}` : undefined,
     ]);
 
-    const renderContent = () => {
+    const renderContent = (label = slots.default?.()) => {
       const children: VNodeChild[] = [];
 
       if (props.icon) {
@@ -102,7 +103,7 @@ export default defineComponent({
       }
 
       if (hasLabel.value) {
-        children.push(h("span", { class: "phi-button__label" }, slots.default?.()));
+        children.push(h("span", { class: "phi-button__label" }, label));
       }
 
       return children;
@@ -123,17 +124,19 @@ export default defineComponent({
         renderContent(),
       );
 
-    const renderDisabledButton = () =>
-      h(
+    const renderDisabledButton = () => {
+      const label = slots.default?.();
+      return h(
         "button",
-        mergeProps(toDisabledButtonAttrs(attrs), {
+        mergeProps(toDisabledButtonAttrs(attrs), disabledTitleAttrs(props.title, attrs, label), {
           class: classes.value,
           "data-phi-component": attrs["data-phi-component"] ?? "LinkButton",
           disabled: true,
           type: "button",
         }),
-        renderContent(),
+        renderContent(label),
       );
+    };
 
     return () => {
       if (props.disabled) {

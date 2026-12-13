@@ -122,6 +122,34 @@ import { Switch } from "@dicehub/phi/components/switch";
   </Switch.Group>
 </template>`;
 
+const switchFormCode = `<script setup>
+import { ref } from "vue";
+import { Button, Checkbox, Radio, Switch } from "@dicehub/phi";
+
+const locked = ref(false);
+</script>
+
+<template>
+  <Switch v-model:checked="locked" label="Lock settings" />
+  <Switch label="Enable alerts" name="alerts" value="yes" unchecked-value="no"
+    form="alert-settings" required :read-only="locked" />
+  <Radio.Group role="radiogroup" legend="Delivery" name="delivery" form="alert-settings" required :read-only="locked">
+    <Radio.Item label="Immediate" value="now" />
+    <Radio.Item label="Daily" value="daily" />
+  </Radio.Group>
+  <form id="alert-settings" @submit.prevent>
+    <Switch.Group>
+      <Switch.Legend>Alert types</Switch.Legend>
+      <Switch.Item label="Security" name="type" value="security" default-checked required :read-only="locked" />
+      <Switch.Item label="Billing" name="type" value="billing" :read-only="locked" />
+    </Switch.Group>
+    <Checkbox label="I agree" name="consent" unchecked-value="no"
+      aria-describedby="alert-policy" required :read-only="locked" />
+    <small id="alert-policy">Consent is required for alerts.</small>
+    <Button type="reset" variant="secondary" :disabled="locked">Reset settings</Button>
+  </form>
+</template>`;
+
 const switchLegendSrOnlyCode = `<script setup>
 import { Switch } from "@dicehub/phi/components/switch";
 </script>
@@ -195,6 +223,13 @@ export const switchExamples = [
     variant: "group",
     description: "Group related switches with `Switch.Group`. Provides a shared legend, description, and error message for the group. Descriptions use consistent line spacing and wrap to avoid short final lines.",
     code: switchGroupCode,
+  },
+  {
+    id: "form-values",
+    title: "Form Values",
+    variant: "form",
+    description: "Use `form` to connect controls outside a form. Lock settings with `readOnly` to keep the current values in the form. Reset restores the initial values.",
+    code: switchFormCode,
   },
   {
     id: "visually-hidden-legend",

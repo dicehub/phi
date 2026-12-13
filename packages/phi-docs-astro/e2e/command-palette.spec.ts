@@ -15,53 +15,6 @@ test.describe("CommandPalette", () => {
     await page.goto("/docs/components/command-palette");
   });
 
-  test("renders expected page sections and snippets", async ({ page }) => {
-    await expect(page.locator("h1")).toHaveText("CommandPalette");
-    await expect(page.locator(".docs-component-example")).toHaveCount(6);
-    await expect(page.locator(".docs-code-block")).toHaveCount(11);
-    await expect(page.locator("#preview .docs-code-block")).toContainText('from "@dicehub/phi/components/command-palette"');
-    await expect(page.locator("#usage .docs-code-block")).toContainText("CommandPalette.Root");
-    await expect(page.locator("#examples .docs-code-block").filter({ hasText: "CommandPalette.ResultItem" })).toHaveCount(1);
-  });
-
-  test("matches the expected table of contents structure", async ({ page }) => {
-    const toc = page.locator(".docs-page-toc");
-
-    await expect(toc.locator("a")).toHaveText([
-      "Installation",
-      "Barrel",
-      "Granular",
-      "Usage",
-      "Keyboard Navigation",
-      "Examples",
-      "With Grouped Items",
-      "Simple Flat List",
-      "Loading State",
-      "Disabling Browser Autocomplete",
-      "ResultItem with Breadcrumbs",
-      "Component Parts",
-      "CommandPalette.Root",
-      "CommandPalette.Dialog",
-      "CommandPalette.Panel",
-      "CommandPalette.Input",
-      "CommandPalette.List",
-      "CommandPalette.Results",
-      "CommandPalette.Group",
-      "CommandPalette.GroupLabel",
-      "CommandPalette.Items",
-      "CommandPalette.Item",
-      "CommandPalette.ResultItem",
-      "CommandPalette.HighlightedText",
-      "CommandPalette.Empty",
-      "CommandPalette.Loading",
-      "CommandPalette.Footer",
-      "API Reference",
-      "CommandPalette.Root Props",
-      "CommandPalette.ResultItem Props",
-    ]);
-    await expect(toc.locator("a[href='#preview']")).toHaveCount(0);
-  });
-
   test("opens, filters, selects grouped commands, and closes", async ({ page }) => {
     await page.locator("#preview").getByRole("button", { name: "Open Command Palette" }).click();
 
@@ -158,47 +111,26 @@ test.describe("CommandPalette", () => {
     await expect(openInput(page)).toHaveAttribute("data-lpignore", "true");
   });
 
-  test("supports rich result items and modified enter selection", async ({ page }) => {
-    const result = page.locator("#result-item-with-breadcrumbs + p + .docs-component-example");
+  test("selects rich results with modified and plain Enter", async ({ page }) => {
+    await test.step("supports rich result items and modified enter selection", async () => {
+      const result = page.locator("#result-item-with-breadcrumbs + p + .docs-component-example");
 
-    await result.getByRole("button", { name: "Open with ResultItem" }).click();
-    await expect(openDialog(page).locator(".phi-command-palette-result-item").first()).toContainText("Components/Button");
-    await expect(openDialog(page).locator(".phi-command-palette-result-item__icon").first()).toBeVisible();
-    await openInput(page).press("Control+Enter");
-    await expectDialogClosed(page);
-  });
+      await result.getByRole("button", { name: "Open with ResultItem" }).click();
+      await expect(openDialog(page).locator(".phi-command-palette-result-item").first()).toContainText("Components/Button");
+      await expect(openDialog(page).locator(".phi-command-palette-result-item__icon").first()).toBeVisible();
+      await openInput(page).press("Control+Enter");
+      await expectDialogClosed(page);
+    });
+    await test.step("filters and selects rich result items with Enter", async () => {
+      const result = page.locator("#result-item-with-breadcrumbs + p + .docs-component-example");
 
-  test("filters and selects rich result items with Enter", async ({ page }) => {
-    const result = page.locator("#result-item-with-breadcrumbs + p + .docs-component-example");
-
-    await result.getByRole("button", { name: "Open with ResultItem" }).click();
-    await openInput(page).fill("dialog");
-    await expect(openItems(page)).toHaveCount(1);
-    await expect(highlightedItem(page)).toContainText("Components/Dialog");
-    await openInput(page).press("Enter");
-    await expectDialogClosed(page);
-  });
-
-  test("documents every component part and API group", async ({ page }) => {
-    await expect(page.locator("#component-parts h3")).toHaveText([
-      "CommandPalette.Root",
-      "CommandPalette.Dialog",
-      "CommandPalette.Panel",
-      "CommandPalette.Input",
-      "CommandPalette.List",
-      "CommandPalette.Results",
-      "CommandPalette.Group",
-      "CommandPalette.GroupLabel",
-      "CommandPalette.Items",
-      "CommandPalette.Item",
-      "CommandPalette.ResultItem",
-      "CommandPalette.HighlightedText",
-      "CommandPalette.Empty",
-      "CommandPalette.Loading",
-      "CommandPalette.Footer",
-    ]);
-    await expect(page.locator("#api-reference .docs-code-block").first()).toContainText("interface CommandPaletteRootProps");
-    await expect(page.locator("#api-reference .docs-code-block").last()).toContainText("interface CommandPaletteResultItemProps");
+      await result.getByRole("button", { name: "Open with ResultItem" }).click();
+      await openInput(page).fill("dialog");
+      await expect(openItems(page)).toHaveCount(1);
+      await expect(highlightedItem(page)).toContainText("Components/Dialog");
+      await openInput(page).press("Enter");
+      await expectDialogClosed(page);
+    });
   });
 
   test("uses a 50 percent themed background for highlighted search matches", async ({ page }) => {

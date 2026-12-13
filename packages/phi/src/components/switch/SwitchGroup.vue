@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, toRef } from "vue";
+import { ChoiceGroupContent } from "../../utils/choice-group";
+import SwitchLegend from "./SwitchLegend.vue";
 import { provideSwitchGroupContext } from "./switch-context";
 
 defineOptions({ inheritAttrs: false });
@@ -39,10 +41,9 @@ provideSwitchGroupContext({
     data-phi-component="Switch"
     data-phi-part="group"
   >
-    <legend v-if="legend" class="phi-switch-group__legend">{{ legend }}</legend>
-    <div class="phi-switch-group__items">
+    <ChoiceGroupContent :legend="legend" :legend-component="SwitchLegend" class-prefix="phi-switch-group">
       <slot />
-    </div>
+    </ChoiceGroupContent>
     <p v-if="error" class="phi-switch-group__error">{{ error }}</p>
     <p v-else-if="description || $slots.description" class="phi-switch-group__description">
       <slot name="description">{{ description }}</slot>

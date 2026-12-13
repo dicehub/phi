@@ -22,8 +22,8 @@ const fruits = [
 
 <template>
   <Autocomplete :items="fruits">
-    <Autocomplete.InputGroup placeholder="Search fruits..." />
-    <Autocomplete.Content>
+    <Autocomplete.InputGroup name="fruit" placeholder="Search fruits..." aria-label="Search fruits" />
+    <Autocomplete.Content strategy="fixed" :gutter="8">
       <Autocomplete.Empty>No fruit suggestions.</Autocomplete.Empty>
       <Autocomplete.List>
         <template #default="{ item }">
@@ -86,8 +86,8 @@ const inputGroupProps = [
 
 const exportsList = [
   { name: "Autocomplete", description: "Simple items-driven autocomplete, with advanced compound slots when custom content is needed." },
-  { name: "Autocomplete.InputGroup", description: "Styled input with optional clear and popup triggers." },
-  { name: "Autocomplete.Content", description: "Positioned suggestion popup surface." },
+  { name: "Autocomplete.InputGroup", description: "Passes native attributes such as name and aria-label to the input." },
+  { name: "Autocomplete.Content", description: "Accepts the same Ark positioning options as Combobox.Content. Each supplied option overrides the root setting." },
   { name: "Autocomplete.List", description: "Scrollable suggestion list with scoped-slot item rendering." },
   { name: "Autocomplete.Item", description: "Styled selectable suggestion." },
   { name: "Autocomplete.Label", description: "Ark label wrapper for accessible field labeling." },

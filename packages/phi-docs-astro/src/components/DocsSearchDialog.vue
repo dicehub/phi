@@ -113,6 +113,8 @@ const handleDocumentClick = (event: MouseEvent) => {
 };
 
 const handleDocumentKeydown = (event: KeyboardEvent) => {
+  if (event.isComposing || event.keyCode === 229) return;
+
   if (event.key === "Escape" && open.value) {
     event.preventDefault();
     open.value = false;

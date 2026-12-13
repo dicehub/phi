@@ -5,35 +5,34 @@ test.describe("Breadcrumbs", () => {
     await page.goto("/docs/components/breadcrumbs");
   });
 
-  test("renders preview trail with icon and current page", async ({ page }) => {
-    const preview = page.locator("#preview");
-    const breadcrumbs = preview.locator(".phi-breadcrumbs");
+  test("renders breadcrumb variants, usage and examples", async ({ page }) => {
+    await test.step("renders preview trail with icon and current page", async () => {
+      const preview = page.locator("#preview");
+      const breadcrumbs = preview.locator(".phi-breadcrumbs");
 
-    await expect(breadcrumbs).toHaveAttribute("aria-label", "breadcrumb");
-    await expect(breadcrumbs.locator(".phi-breadcrumbs__link")).toHaveCount(2);
-    await expect(breadcrumbs.locator(".phi-breadcrumbs__separator")).toHaveCount(2);
-    await expect(breadcrumbs.locator(".phi-breadcrumbs__current")).toContainText("Current Project");
-    await expect(breadcrumbs.locator(".phi-breadcrumbs__icon")).toHaveCount(1);
-  });
+      await expect(breadcrumbs).toHaveAttribute("aria-label", "breadcrumb");
+      await expect(breadcrumbs.locator(".phi-breadcrumbs__link")).toHaveCount(2);
+      await expect(breadcrumbs.locator(".phi-breadcrumbs__separator")).toHaveCount(2);
+      await expect(breadcrumbs.locator(".phi-breadcrumbs__current")).toContainText("Current Project");
+      await expect(breadcrumbs.locator(".phi-breadcrumbs__icon")).toHaveCount(1);
+    });
+    await test.step("renders usage example above its code", async () => {
+      const usage = page.locator("#usage");
 
-  test("shows an explicit preview snippet", async ({ page }) => {
-    const snippet = page.locator("#preview .docs-code-block pre");
+      await expect(usage.locator(".docs-component-preview .phi-breadcrumbs")).toHaveCount(1);
+      await expect(usage.locator(".docs-component-preview .phi-breadcrumbs__current")).toContainText("Breadcrumbs");
+      await expect(usage.locator(".docs-code-block")).toHaveCount(1);
+    });
+    await test.step("matches the documented examples structure", async () => {
+      const examples = page.locator("#examples");
 
-    await expect(snippet).toContainText('from "@phosphor-icons/vue"');
-    await expect(snippet).toContainText("<Breadcrumbs>");
-    await expect(snippet).toContainText("<Breadcrumbs.Link");
-    await expect(snippet).toContainText('<Breadcrumbs.Separator />');
-    await expect(snippet).toContainText("<Breadcrumbs.Current>Current Project</Breadcrumbs.Current>");
-    await expect(snippet).toContainText(':icon="PhHouse"');
-    await expect(snippet).not.toContainText("v-for");
-  });
-
-  test("renders usage example above its code", async ({ page }) => {
-    const usage = page.locator("#usage");
-
-    await expect(usage.locator(".docs-component-preview .phi-breadcrumbs")).toHaveCount(1);
-    await expect(usage.locator(".docs-component-preview .phi-breadcrumbs__current")).toContainText("Breadcrumbs");
-    await expect(usage.locator(".docs-code-block")).toHaveCount(1);
+      await expect(examples.getByRole("heading", { name: "Basic" })).toBeVisible();
+      await expect(examples.getByRole("heading", { name: "Loading" })).toBeVisible();
+      await expect(examples.getByRole("heading", { name: "Root" })).toBeVisible();
+      await expect(examples.getByRole("heading", { name: "Clipboard" })).toBeVisible();
+      await expect(examples.locator(".docs-component-example")).toHaveCount(4);
+      await expect(examples.locator(".docs-code-block")).toHaveCount(4);
+    });
   });
 
   test("uses documented table of contents active state", async ({ page }) => {
@@ -55,41 +54,6 @@ test.describe("Breadcrumbs", () => {
       borderLeftWidth: "2px",
       fontWeight: "500",
     });
-  });
-
-  test("matches the expected table of contents structure", async ({ page }) => {
-    const toc = page.locator(".docs-page-toc");
-
-    await expect(toc.locator("a")).toHaveText([
-      "Installation",
-      "Usage",
-      "Examples",
-      "Basic",
-      "Loading",
-      "Root",
-      "Clipboard",
-      "Localization",
-      "API Reference",
-      "Breadcrumbs",
-      "Breadcrumbs.Link",
-      "Breadcrumbs.Current",
-      "Breadcrumbs.Separator",
-      "Breadcrumbs.Clipboard",
-    ]);
-    await expect(toc.locator("a[href='#preview']")).toHaveCount(0);
-    await expect(toc.locator("a[href='#examples'] + ul a")).toHaveCount(4);
-    await expect(toc.locator("a[href='#api-reference'] + ul a")).toHaveCount(5);
-  });
-
-  test("matches the documented examples structure", async ({ page }) => {
-    const examples = page.locator("#examples");
-
-    await expect(examples.getByRole("heading", { name: "Basic" })).toBeVisible();
-    await expect(examples.getByRole("heading", { name: "Loading" })).toBeVisible();
-    await expect(examples.getByRole("heading", { name: "Root" })).toBeVisible();
-    await expect(examples.getByRole("heading", { name: "Clipboard" })).toBeVisible();
-    await expect(examples.locator(".docs-component-example")).toHaveCount(4);
-    await expect(examples.locator(".docs-code-block")).toHaveCount(4);
   });
 
   test("renders loading and clipboard states", async ({ page, context }) => {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, useSlots } from "vue";
+import { computed } from "vue";
+import { useSwitchControl, type SwitchFormProps } from "./switch-control";
 import {
   SWITCH_DEFAULT_VARIANTS,
   isSwitchSize,
@@ -13,10 +14,8 @@ import { useSwitchGroupContext } from "./switch-context";
 defineOptions({ inheritAttrs: false });
 
 const props = withDefaults(
-  defineProps<{
-    checked?: boolean;
+  defineProps<SwitchFormProps & {
     className?: string;
-    disabled?: boolean;
     label: string;
     size?: SwitchSize;
     transitioning?: boolean;
@@ -37,33 +36,16 @@ const emit = defineEmits<{
   "update:checked": [checked: boolean];
 }>();
 
-const slots = useSlots();
 const groupContext = useSwitchGroupContext();
-const internalChecked = ref(false);
 
 const resolvedSize = computed(() => (isSwitchSize(props.size) ? props.size : SWITCH_DEFAULT_VARIANTS.size));
 const resolvedVariant = computed(() =>
   isSwitchVariant(props.variant) ? props.variant : SWITCH_DEFAULT_VARIANTS.variant,
 );
-const currentChecked = computed(() => props.checked ?? internalChecked.value);
-const isDisabled = computed(() => props.disabled ?? groupContext?.disabled.value);
+const isDisabled = computed(() => props.disabled || groupContext?.disabled.value);
 const effectiveControlFirst = computed(() => groupContext?.controlFirst.value ?? true);
-const dataState = computed(() => (currentChecked.value ? "checked" : "unchecked"));
-
-const setChecked = (checked: boolean, event: Event) => {
-  if (isDisabled.value) return;
-
-  if (props.checked === undefined) {
-    internalChecked.value = checked;
-  }
-
-  emit("update:checked", checked);
-  emit("checkedChange", { checked, event });
-};
-
-const toggle = (event: Event) => {
-  setChecked(!currentChecked.value, event);
-};
+const { control, input, inputAttrs, currentChecked, dataState, toggle } = useSwitchControl(props, emit, () => isDisabled.value);
+defineExpose({ input });
 </script>
 
 <template>
@@ -81,6 +63,7 @@ const toggle = (event: Event) => {
     data-phi-part="item-label"
   >
     <button
+      ref="control"
       type="button"
       role="switch"
       class="phi-switch"
@@ -88,6 +71,8 @@ const toggle = (event: Event) => {
       :aria-busy="transitioning || undefined"
       :aria-checked="currentChecked"
       :aria-label="label"
+      :aria-readonly="readOnly || undefined"
+      :aria-required="required || undefined"
       :data-size="resolvedSize"
       :data-state="dataState"
       :data-variant="resolvedVariant"
@@ -103,6 +88,15 @@ const toggle = (event: Event) => {
         <slot>{{ label }}</slot>
       </slot>
     </span>
+    <input ref="input" v-bind="inputAttrs" />
+    <input
+      v-if="uncheckedValue !== undefined && !currentChecked"
+      type="hidden"
+      :name="name"
+      :value="uncheckedValue"
+      :form="form"
+      :disabled="isDisabled"
+    />
   </span>
 </template>
 

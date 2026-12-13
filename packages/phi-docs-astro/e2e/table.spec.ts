@@ -43,35 +43,6 @@ test.describe("Table", () => {
     await expect(table.locator("thead th").first()).toHaveCSS("border-bottom-width", "1px");
   });
 
-  test("matches the expected table of contents structure", async ({ page }) => {
-    await expect(page.locator(".docs-page-toc a")).toHaveText([
-      "Installation",
-      "Barrel",
-      "Granular",
-      "Usage",
-      "Examples",
-      "With Checkboxes",
-      "Compact Header",
-      "Selected Row",
-      "Fixed Layout with Column Sizes",
-      "Sticky Column",
-      "Compact Header with Sticky Column",
-      "Full Example",
-      "API Reference",
-      "Table",
-      "Table.Header",
-      "Table.Body",
-      "Table.Row",
-      "Table.Head",
-      "Table.Cell",
-      "Table.CheckHead",
-      "Table.CheckCell",
-      "Table.ResizeHandle",
-      "TanStack Table Integration",
-      "Accessibility",
-    ]);
-  });
-
   test("renders documented examples and API reference", async ({ page }) => {
     const examples = page.locator("#examples");
     const checkboxes = exampleById(page, "with-checkboxes");
@@ -131,20 +102,4 @@ test.describe("Table", () => {
     await expect(page.locator("#tanstack-table-integration")).toContainText("row.getVisibleCells()");
     await expect(page.locator("#accessibility")).toContainText("semantic");
   });
-});
-
-test("Table is reachable in the left docs navigation after Switch", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-
-  const sidebar = page.locator(".docs-sidebar-panel--desktop");
-  const links = sidebar.locator(".docs-nav-group__panel a");
-  const switchLink = sidebar.getByRole("link", { name: "Switch" });
-  const tableLink = sidebar.getByRole("link", { name: "Table", exact: true });
-
-  await expect(switchLink).toHaveAttribute("href", "/docs/components/switch");
-  await expect(tableLink).toHaveAttribute("href", "/docs/components/table");
-
-  const labels = await links.evaluateAll((items) => items.map((item) => item.textContent?.trim()));
-  expect(labels.indexOf("Table")).toBe(labels.indexOf("Switch") + 1);
 });

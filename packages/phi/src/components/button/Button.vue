@@ -13,6 +13,7 @@ import Tooltip from "../tooltip/Tooltip.vue";
 import {
   BUTTON_DEFAULT_SHAPE,
   BUTTON_DEFAULT_SIZE,
+  disabledTitleAttrs,
   resolveButtonShape,
   resolveButtonSize,
   resolveButtonVariant,
@@ -77,9 +78,11 @@ export default defineComponent({
 
     const renderButton = () => {
       const children: VNodeChild[] = [];
+      const label = hasLabel.value ? slots.default?.() : undefined;
       const accessibleNameProps = fallbackAccessibleLabel.value
         ? { "aria-label": fallbackAccessibleLabel.value }
         : {};
+      const titleAttrs = isDisabled.value ? disabledTitleAttrs(titleLabel.value, attrs, label) : {};
 
       if (props.loading) {
         children.push(h("span", { class: "phi-button__spinner", "aria-hidden": "true" }));
@@ -97,13 +100,13 @@ export default defineComponent({
 
       if (hasLabel.value) {
         children.push(
-          h("span", { class: "phi-button__label" }, slots.default?.() ?? "Button"),
+          h("span", { class: "phi-button__label" }, label ?? "Button"),
         );
       }
 
       return h(
         "button",
-        mergeProps(attrs, accessibleNameProps, {
+        mergeProps(attrs, accessibleNameProps, titleAttrs, {
           type: props.type,
           disabled: isDisabled.value,
           class: [

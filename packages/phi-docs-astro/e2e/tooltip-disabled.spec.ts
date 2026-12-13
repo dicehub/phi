@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("disabled internal tooltip triggers leave the tab order and return when enabled", async ({ page }) => {
+test("disabled internal tooltip triggers leave the tab order and return when enabled", { tag: "@smoke" }, async ({ page }) => {
   await page.goto("/docs/components/tooltip");
   await page.addStyleTag({ content: "html { scroll-behavior: auto !important; }" });
   const demo = page.locator("[data-tooltip-disabled-demo]");
@@ -28,7 +28,7 @@ test("disabled internal tooltip triggers leave the tab order and return when ena
   await expect(demo.getByRole("button", { name: "After", exact: true })).toBeFocused();
 });
 
-test("disabled as-child tooltips preserve custom trigger tab order", async ({ page }) => {
+test("disabled as-child tooltips preserve custom trigger tab order", { tag: "@smoke" }, async ({ page }) => {
   await page.goto("/docs/components/tooltip");
   await page.addStyleTag({ content: "html { scroll-behavior: auto !important; }" });
   const demo = page.locator("[data-tooltip-disabled-demo]");

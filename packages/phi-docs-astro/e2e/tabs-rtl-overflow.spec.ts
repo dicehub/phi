@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("mirrors overflow controls and reveals the selected tab in RTL", async ({ page }) => {
+test("mirrors overflow controls and reveals the selected tab in RTL", { tag: "@smoke" }, async ({ page }) => {
   await page.goto("/docs/components/tabs");
   const demo = page.locator(".tabs-demo__overflow");
   const rtl = demo.getByRole("checkbox", { name: "Right-to-left tabs" });

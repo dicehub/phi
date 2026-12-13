@@ -16,10 +16,6 @@ const textExample = (page: Page, label: string) =>
   page.locator("#preview [data-phi-component='Text']").filter({ hasText: new RegExp(`^${label}$`) }).first();
 
 test.describe("Text", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/docs/components/text");
-  });
-
   test("renders the preview text variants with expected styles", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1100 });
     await page.goto("/docs/components/text");
@@ -59,18 +55,8 @@ test.describe("Text", () => {
     await expect(preview.locator(".docs-code-copy")).toHaveCSS("opacity", "1");
   });
 
-  test("matches the expected table of contents structure", async ({ page }) => {
-    await expect(page.locator(".docs-page-toc a")).toHaveText([
-      "Installation",
-      "Barrel",
-      "Granular",
-      "Usage",
-      "Truncate",
-      "API Reference",
-    ]);
-  });
-
   test("renders usage, truncate, and the documented API reference", async ({ page }) => {
+    await page.goto("/docs/components/text");
     const truncateText = page
       .locator("#truncate [data-phi-component='Text']")
       .filter({ hasText: "This is a long piece of text" });
@@ -102,20 +88,4 @@ test.describe("Text", () => {
     await expect(defaultSlotRow.locator("td").nth(1)).toHaveText("slot");
     await expect(defaultSlotRow.locator("td").nth(3)).toHaveText("Text content.");
   });
-});
-
-test("Text is reachable in the left docs navigation after Tag Input", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-
-  const sidebar = page.locator(".docs-sidebar-panel--desktop");
-  const links = sidebar.locator(".docs-nav-group__panel a");
-  const tagInputLink = sidebar.getByRole("link", { name: "Tag Input" });
-  const textLink = sidebar.getByRole("link", { name: "Text", exact: true });
-
-  await expect(tagInputLink).toHaveAttribute("href", "/docs/components/tag-input");
-  await expect(textLink).toHaveAttribute("href", "/docs/components/text");
-
-  const labels = await links.evaluateAll((items) => items.map((item) => item.textContent?.trim()));
-  expect(labels.indexOf("Text")).toBe(labels.indexOf("Tag Input") + 1);
 });

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, useSlots, watchEffect } from "vue";
+import { computed, nextTick, ref, useSlots, watchEffect } from "vue";
+import { useChoiceReset } from "../../utils/choice-reset";
 import { Label } from "../label";
 import {
   CHECKBOX_DEFAULT_VARIANT,
@@ -12,6 +13,7 @@ defineOptions({ inheritAttrs: false });
 
 const props = withDefaults(
   defineProps<{
+    ariaDescribedby?: string;
     ariaLabel?: string;
     checked?: CheckboxCheckedState;
     controlFirst?: boolean;
@@ -27,6 +29,7 @@ const props = withDefaults(
     name?: string;
     readOnly?: boolean;
     required?: boolean;
+    uncheckedValue?: string;
     value?: string;
     variant?: CheckboxVariant;
   }>(),
@@ -50,9 +53,8 @@ const emit = defineEmits<{
 
 const slots = useSlots();
 const inputElement = ref<HTMLInputElement | null>(null);
-const internalChecked = ref<CheckboxCheckedState>(
-  props.defaultIndeterminate ? "indeterminate" : props.defaultChecked ?? false,
-);
+const initialChecked = () => props.defaultIndeterminate ? "indeterminate" : props.defaultChecked ?? false;
+const internalChecked = ref<CheckboxCheckedState>(initialChecked());
 const resolvedVariant = computed(() =>
   isCheckboxVariant(props.variant) ? props.variant : CHECKBOX_DEFAULT_VARIANT,
 );
@@ -73,6 +75,12 @@ const handleUpdateChecked = (checked: CheckboxCheckedState) => {
   emit("update:checked", checked);
 };
 
+const syncInput = () => {
+  if (!inputElement.value) return;
+  inputElement.value.checked = currentChecked.value === true;
+  inputElement.value.indeterminate = currentChecked.value === "indeterminate";
+};
+
 const handleChange = (event: Event) => {
   const target = event.target as HTMLInputElement;
   const isIndeterminate = currentChecked.value === "indeterminate";
@@ -83,16 +91,18 @@ const handleChange = (event: Event) => {
     target.indeterminate = true;
   }
 
-  internalChecked.value = nextChecked;
+  if (props.checked === undefined) internalChecked.value = nextChecked;
   handleUpdateChecked(nextChecked);
   emit("checkedChange", { checked: nextChecked });
+  if (props.checked !== undefined) nextTick(syncInput);
 };
 
-watchEffect(() => {
-  if (inputElement.value) {
-    inputElement.value.indeterminate = currentChecked.value === "indeterminate";
-  }
+watchEffect(syncInput);
+useChoiceReset(inputElement, () => {
+  if (props.checked === undefined) internalChecked.value = initialChecked();
+  syncInput();
 });
+defineExpose({ input: inputElement });
 </script>
 
 <template>
@@ -113,14 +123,16 @@ watchEffect(() => {
       class="phi-checkbox__input"
       type="checkbox"
       :aria-checked="currentChecked === 'indeterminate' ? 'mixed' : undefined"
+      :aria-describedby="ariaDescribedby"
       :aria-label="ariaLabel"
+      :aria-readonly="readOnly || undefined"
       :checked="currentChecked === true"
       :disabled="disabled"
       :form="form"
       :name="name"
-      :readonly="readOnly"
       :required="required"
-      :value="value"
+      :value="value ?? 'on'"
+      @click="readOnly && $event.preventDefault()"
       @change="handleChange"
     />
     <span class="phi-checkbox__control" :data-state="dataState" aria-hidden="true" />
@@ -131,6 +143,14 @@ watchEffect(() => {
         </slot>
       </Label>
     </span>
+    <input
+      v-if="uncheckedValue !== undefined && currentChecked !== true"
+      type="hidden"
+      :name="name"
+      :value="uncheckedValue"
+      :form="form"
+      :disabled="disabled"
+    />
   </label>
 </template>
 

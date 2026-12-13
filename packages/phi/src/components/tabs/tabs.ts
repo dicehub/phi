@@ -12,6 +12,7 @@ export type PhiTabsVariantsProps = {
 export type TabsItem = {
   value: string;
   label: string;
+  disabled?: boolean;
   className?: string;
   as?: string | object;
   href?: string;

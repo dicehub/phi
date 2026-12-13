@@ -1,3 +1,13 @@
+const switchFormRows = [
+  { name: "defaultChecked", type: "boolean", defaultValue: "false", description: "Initial state for an uncontrolled switch. Form reset restores this state." },
+  { name: "name", type: "string", defaultValue: "-", description: "Field name for form submission." },
+  { name: "form", type: "string", defaultValue: "-", description: "ID of the form that owns this switch." },
+  { name: "value", type: "string", defaultValue: '"on"', description: "Value to submit when on." },
+  { name: "uncheckedValue", type: "string", defaultValue: "-", description: "Value to submit when off. Omit to skip this field." },
+  { name: "readOnly", type: "boolean", defaultValue: "false", description: "Prevents changes and keeps the value in form submissions." },
+  { name: "ref.input", type: "HTMLInputElement | null", defaultValue: "-", description: "Native checkbox for form validation. Unlabeled switches without a name, form or requirement render just the button." },
+] as const;
+
 export const switchApiSections = [
   {
     id: "switch",
@@ -8,7 +18,8 @@ export const switchApiSections = [
       { name: "label", type: "string", defaultValue: "-", description: "Visible label rendered next to the switch." },
       { name: "default slot", type: "unknown", defaultValue: "-", description: "Rich Vue content for the switch label." },
       { name: "labelTooltip", type: "string", defaultValue: "-", description: "Tooltip content displayed next to the label via the Phi `Label` component." },
-      { name: "required", type: "boolean", defaultValue: "-", description: "When explicitly `false`, shows `(optional)` text after the label." },
+      { name: "required", type: "boolean", defaultValue: "-", description: "Requires the switch to be on for form submission. An explicit `false` adds `(optional)` to the label." },
+      ...switchFormRows,
       { name: "controlFirst", type: "boolean", defaultValue: "true", description: "`true` places the switch before the label; `false` places the label before the switch." },
       { name: "size", type: '"sm" | "base" | "lg"', defaultValue: '"base"', description: "Switch size." },
       { name: "checked", type: "boolean", defaultValue: "-", description: "Controlled checked state." },
@@ -17,7 +28,7 @@ export const switchApiSections = [
       { name: "ariaLabel", type: "string", defaultValue: "-", description: "Accessible label fallback. You can also pass native `aria-label` through `$attrs`." },
       { name: "id", type: "string", defaultValue: "-", description: "Custom id forwarded to the switch control." },
       { name: "className", type: "string", defaultValue: "-", description: "Additional CSS classes applied to the switch control." },
-      { name: "$attrs", type: "ButtonHTMLAttributes", defaultValue: "-", description: "Native button attributes and listeners such as `aria-label`, `name`, `value`, `lang`, `title`, and `@click` are forwarded to the control." },
+      { name: "$attrs", type: "ButtonHTMLAttributes", defaultValue: "-", description: "Forwards button attributes and listeners such as `aria-label`, `lang`, `title`, and `@click` to the control." },
       { name: "@update:checked", type: "(checked: boolean) => void", defaultValue: "-", description: "`v-model:checked` update event." },
       { name: "@checked-change", type: "(details: SwitchCheckedChangeDetails) => void", defaultValue: "-", description: "Emitted when the checked state changes." },
     ],
@@ -27,7 +38,7 @@ export const switchApiSections = [
     title: "Switch.Group",
     description: "Container for multiple switches with legend, description, and error support.",
     rows: [
-      { name: "legend", type: "string", defaultValue: "-", description: "Legend text for the group. For custom styling, omit this prop and use `Switch.Legend`." },
+      { name: "legend", type: "string", defaultValue: "-", description: "Legend above the items. For custom styling, omit this prop and pass `Switch.Legend` as a direct child." },
       { name: "default slot", type: "unknown", defaultValue: "-", description: "Child `Switch.Item` components and optionally a `Switch.Legend`." },
       { name: "error", type: "string", defaultValue: "-", description: "Validation message displayed below the group." },
       { name: "description", type: "string", defaultValue: "-", description: "Helper text displayed below the group." },
@@ -57,6 +68,8 @@ export const switchApiSections = [
       { name: "className", type: "string", defaultValue: "-", description: "Additional CSS classes applied to the label wrapper." },
       { name: "checked", type: "boolean", defaultValue: "-", description: "Controlled checked state." },
       { name: "disabled", type: "boolean", defaultValue: "-", description: "Disables this switch item." },
+      { name: "required", type: "boolean", defaultValue: "false", description: "Requires this item to be on for form submission." },
+      ...switchFormRows,
       { name: "size", type: '"sm" | "base" | "lg"', defaultValue: '"base"', description: "Switch size." },
       { name: "transitioning", type: "boolean", defaultValue: "-", description: "Sets `aria-busy` while the switch is transitioning." },
       { name: "@update:checked", type: "(checked: boolean) => void", defaultValue: "-", description: "`v-model:checked` update event." },

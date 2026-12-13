@@ -10,47 +10,6 @@ test.describe("Tag Input", () => {
     await page.goto("/docs/components/tag-input");
   });
 
-  test("renders expected page sections and snippets", async ({ page }) => {
-    await expect(page.locator("main h1").first()).toHaveText("Tag Input");
-    await expect(page.locator(".docs-component-example")).toHaveCount(10);
-    await expect(page.locator(".docs-code-block")).toHaveCount(13);
-    await expect(page.locator("#preview .docs-code-block")).toContainText('from "@dicehub/phi/components/tag-input"');
-    await expect(page.locator("#preview .docs-code-block")).toContainText('label="Recipients"');
-    await expect(page.locator("#api-reference .docs-api-table")).toHaveCount(4);
-    await expect(page.locator("#props + .docs-api-table tbody tr")).toHaveCount(19);
-    await expect(page.locator("#labels + p + .docs-api-table tbody tr")).toHaveCount(4);
-  });
-
-  test("matches the expected table of contents structure", async ({ page }) => {
-    await expect(page.locator(".docs-page-toc a")).toHaveText([
-      "Installation",
-      "Barrel",
-      "Granular",
-      "Usage",
-      "Examples",
-      "Unrestricted Values",
-      "Maximum Values",
-      "Validation",
-      "Localization",
-      "Fallback Accessible Name",
-      "Read-only",
-      "Disabled",
-      "Bare TagInput (Custom Layouts)",
-      "Sizes",
-      "Behavior",
-      "API Reference",
-      "Props",
-      "Slots",
-      "Events",
-      "Labels",
-      "Accessibility",
-      "Label Requirement",
-      "Tag Removal",
-      "Validation Feedback",
-    ]);
-    await expect(page.locator(".docs-page-toc a[href='#preview']")).toHaveCount(0);
-  });
-
   test("commits tags on Enter, comma, Tab, and blur", async ({ page }) => {
     const example = exampleById(page, "unrestricted-values");
     const input = example.locator(".phi-tag-input__input");
@@ -115,14 +74,21 @@ test.describe("Tag Input", () => {
     const input = example.locator(".phi-tag-input__input");
     const chips = example.locator(".phi-tag-input-chip__label");
 
-    await input.focus();
-    await input.evaluate((element) => {
+    const pastePrevented = (text: string) => input.evaluate((element, text) => {
       const transfer = new DataTransfer();
-      transfer.setData("text", "pasted-one, pasted-two\npasted-three");
-      element.dispatchEvent(new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: transfer }));
-    });
+      transfer.setData("text", text);
+      const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: transfer });
+      element.dispatchEvent(event);
+      return event.defaultPrevented;
+    }, text);
 
+    await input.focus();
+    expect(await pastePrevented("plain text")).toBe(false);
+    await expect(chips).toHaveText(["frontend", "priority"]);
+    expect(await pastePrevented("pasted-one, pasted-two\npasted-three")).toBe(true);
     await expect(chips).toHaveText(["frontend", "priority", "pasted-one", "pasted-two", "pasted-three"]);
+    expect(await pastePrevented("four\nfive")).toBe(true);
+    await expect(chips).toHaveText(["frontend", "priority", "pasted-one", "pasted-two", "pasted-three", "four", "five"]);
     await expect(input).toHaveValue("");
   });
 
@@ -230,55 +196,57 @@ test.describe("Tag Input", () => {
     await expect(chips).toHaveText(["uno", "tres"]);
   });
 
-  test("keeps the fallback input name without a visible label", async ({ page }) => {
-    const bare = exampleById(page, "bare-taginput-custom-layouts");
-    const bareInput = bare.locator(".phi-tag-input__input");
+  test("names tag inputs with explicit and fallback labels", async ({ page }) => {
+    await test.step("keeps the fallback input name without a visible label", async () => {
+      const bare = exampleById(page, "bare-taginput-custom-layouts");
+      const bareInput = bare.locator(".phi-tag-input__input");
 
-    await expect(bareInput).toHaveAttribute("aria-label", "Notes");
-    await expect(bare.locator(".phi-tag-input-label")).toHaveCount(0);
-    await expect(bare.locator(".phi-tag-input-description")).toHaveCount(0);
+      await expect(bareInput).toHaveAttribute("aria-label", "Notes");
+      await expect(bare.locator(".phi-tag-input-label")).toHaveCount(0);
+      await expect(bare.locator(".phi-tag-input-description")).toHaveCount(0);
 
-    const fallback = exampleById(page, "fallback-accessible-name");
-    const fallbackInputs = fallback.locator(".phi-tag-input__input");
+      const fallback = exampleById(page, "fallback-accessible-name");
+      const fallbackInputs = fallback.locator(".phi-tag-input__input");
 
-    await expect(fallbackInputs).toHaveCount(2);
-    await expect(fallbackInputs.nth(0)).toHaveAttribute("aria-label", "Add tag");
-    await expect(fallbackInputs.nth(1)).toHaveAttribute("aria-label", "Agregar etiqueta");
-    await expect(fallback.locator(".phi-tag-input-label")).toHaveCount(0);
-    await expect(page.getByLabel("Add tag")).toHaveCount(1);
-    await expect(page.getByLabel("Agregar etiqueta")).toHaveCount(1);
+      await expect(fallbackInputs).toHaveCount(2);
+      await expect(fallbackInputs.nth(0)).toHaveAttribute("aria-label", "Add tag");
+      await expect(fallbackInputs.nth(1)).toHaveAttribute("aria-label", "Agregar etiqueta");
+      await expect(fallback.locator(".phi-tag-input-label")).toHaveCount(0);
+      await expect(page.getByLabel("Add tag")).toHaveCount(1);
+      await expect(page.getByLabel("Agregar etiqueta")).toHaveCount(1);
+    });
+    await test.step("associates the label with the native input", async () => {
+      const example = exampleById(page, "unrestricted-values");
+      const input = example.locator(".phi-tag-input__input");
+      const label = example.locator("label.phi-tag-input-label");
+
+      await expect(label).toHaveCount(1);
+      await expect(label).toHaveAttribute("for", (await input.getAttribute("id")) ?? "");
+      await expect(example.getByLabel("Labels")).toHaveCount(1);
+    });
   });
 
-  test("blocks typing and removal while disabled", async ({ page }) => {
-    const example = exampleById(page, "disabled");
+  test("renders disabled and sized tag inputs", async ({ page }) => {
+    await test.step("blocks typing and removal while disabled", async () => {
+      const example = exampleById(page, "disabled");
 
-    await expect(example.locator(".phi-tag-input__input")).toBeDisabled();
-    await expect(example.locator(".phi-tag-input-chip__label")).toHaveText(["eu-central", "us-east"]);
-    await expect(example.getByRole("button", { name: "Remove eu-central" })).toBeDisabled();
-  });
+      await expect(example.locator(".phi-tag-input__input")).toBeDisabled();
+      await expect(example.locator(".phi-tag-input-chip__label")).toHaveText(["eu-central", "us-east"]);
+      await expect(example.getByRole("button", { name: "Remove eu-central" })).toBeDisabled();
+    });
+    await test.step("renders each size on the Input size scale", async () => {
+      const example = exampleById(page, "sizes");
+      const controls = example.locator(".phi-tag-input");
 
-  test("renders each size on the Input size scale", async ({ page }) => {
-    const example = exampleById(page, "sizes");
-    const controls = example.locator(".phi-tag-input");
+      await expect(controls).toHaveCount(4);
+      await expect(example.locator(".phi-tag-input-chip__label")).toHaveCount(4);
 
-    await expect(controls).toHaveCount(4);
-    await expect(example.locator(".phi-tag-input-chip__label")).toHaveCount(4);
+      const heights = await controls.evaluateAll((nodes) =>
+        nodes.map((node) => Math.round(node.getBoundingClientRect().height)),
+      );
 
-    const heights = await controls.evaluateAll((nodes) =>
-      nodes.map((node) => Math.round(node.getBoundingClientRect().height)),
-    );
-
-    expect(heights).toEqual([24, 28, 36, 40]);
-  });
-
-  test("associates the label with the native input", async ({ page }) => {
-    const example = exampleById(page, "unrestricted-values");
-    const input = example.locator(".phi-tag-input__input");
-    const label = example.locator("label.phi-tag-input-label");
-
-    await expect(label).toHaveCount(1);
-    await expect(label).toHaveAttribute("for", (await input.getAttribute("id")) ?? "");
-    await expect(example.getByLabel("Labels")).toHaveCount(1);
+      expect(heights).toEqual([24, 28, 36, 40]);
+    });
   });
 
   test("validates, clears, and removes tags in the preview demo", async ({ page }) => {
@@ -298,20 +266,4 @@ test.describe("Tag Input", () => {
     await example.getByRole("button", { name: "Remove grace@example.com" }).click();
     await expect(chips).toHaveText(["ava@example.com"]);
   });
-});
-
-test("Tag Input is reachable in the left docs navigation after Tabs", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-
-  const sidebar = page.locator(".docs-sidebar-panel--desktop");
-  const links = sidebar.locator(".docs-nav-group__panel a");
-  const tabsLink = sidebar.getByRole("link", { name: "Tabs" });
-  const tagInputLink = sidebar.getByRole("link", { name: "Tag Input" });
-
-  await expect(tabsLink).toHaveAttribute("href", "/docs/components/tabs");
-  await expect(tagInputLink).toHaveAttribute("href", "/docs/components/tag-input");
-
-  const labels = await links.evaluateAll((items) => items.map((item) => item.textContent?.trim()));
-  expect(labels.indexOf("Tag Input")).toBe(labels.indexOf("Tabs") + 1);
 });

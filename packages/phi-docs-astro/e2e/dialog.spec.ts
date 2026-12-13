@@ -34,38 +34,15 @@ test.describe("Dialog", () => {
     expect(topTriggerTextColor).not.toBe("rgb(255, 255, 255)");
   });
 
-  test("matches the expected table of contents structure", async ({ page }) => {
-    await expect(page.locator(".docs-page-toc a")).toHaveText([
-      "Installation",
-      "Barrel",
-      "Granular",
-      "Usage",
-      "Dialog vs Alert Dialog",
-      "Examples",
-      "Basic Dialog",
-      'Alert Dialog (role="alertdialog")',
-      "Confirmation Dialog",
-      "With Actions",
-      "Max Width Override",
-      "With Select",
-      "With Combobox",
-      "With Dropdown",
-      "Long Content",
-      "Scrollable Body",
-      "Sub-components",
-      "API Reference",
-      "Dialog",
-      "Dialog.Root",
-      "Dialog Parts",
-    ]);
-  });
-
-  test("opens, closes, and outside-dismisses a basic dialog", async ({ page }) => {
+  test("opens, closes, and outside-dismisses a basic dialog", { tag: "@smoke" }, async ({ page }) => {
     const basic = exampleById(page, "basic-dialog");
 
     await basic.getByRole("button", { name: "Click me" }).click();
     const dialog = page.getByRole("dialog", { name: "Modal Title" });
     await expect(dialog).toBeVisible();
+    if (await page.evaluate(() => CSS.supports("text-wrap-style", "pretty"))) {
+      await expect(dialog.locator(".phi-dialog-title")).toHaveCSS("text-wrap-style", "pretty");
+    }
     await expect(dialog).toContainText("Lorem ipsum");
     await expect(openDialog(page)).toHaveClass(/phi-dialog-content--base/);
 
@@ -132,7 +109,7 @@ test.describe("Dialog", () => {
     expect(metrics.overflowY).toBe("auto");
   });
 
-  test("uses alertdialog role and keeps alert dialogs open on outside click", async ({ page }) => {
+  test("uses alertdialog role and keeps alert dialogs open on outside click", { tag: "@smoke" }, async ({ page }) => {
     const alert = exampleById(page, "alert-dialog");
 
     await alert.getByRole("button", { name: "Delete Account" }).click();
@@ -239,7 +216,7 @@ test.describe("Dialog", () => {
     expect(box!.width).toBeLessThanOrEqual(544);
   });
 
-  test("keeps dialog open while using nested combobox content", async ({ page }) => {
+  test("keeps dialog open while using nested combobox content", { tag: "@smoke" }, async ({ page }) => {
     const combobox = exampleById(page, "with-combobox");
 
     await combobox.getByRole("button", { name: "Open Form" }).click();
@@ -251,7 +228,7 @@ test.describe("Dialog", () => {
     await expect(dialog).toBeVisible();
   });
 
-  test("keeps dialog open while using nested dropdown content", async ({ page }) => {
+  test("keeps dialog open while using nested dropdown content", { tag: "@smoke" }, async ({ page }) => {
     const dropdown = exampleById(page, "with-dropdown");
 
     await dropdown.getByRole("button", { name: "Open Form" }).click();

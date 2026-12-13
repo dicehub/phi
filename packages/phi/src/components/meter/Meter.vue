@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useId } from "vue";
+import { computed } from "vue";
 import {
   formatMeterValue,
   getMeterPercentage,
@@ -33,7 +33,6 @@ const props = withDefaults(
   },
 );
 
-const labelId = `phi-meter-label-${useId()}`;
 const clampedValue = computed(() => clampMeterValue(props.value, props.min, props.max));
 const percentage = computed(() => getMeterPercentage(props.value, props.min, props.max));
 const hasCustomValue = computed(() => Boolean(props.customValue));
@@ -53,14 +52,14 @@ const shouldShowValue = computed(() => hasCustomValue.value || props.showValue);
     :class="className"
     data-phi-component="Meter"
     role="meter"
-    :aria-labelledby="labelId"
+    :aria-label="label"
     :aria-valuemin="min"
     :aria-valuemax="max"
     :aria-valuenow="clampedValue"
     :aria-valuetext="displayValue"
   >
     <div class="phi-meter__header">
-      <span :id="labelId" class="phi-meter__label">{{ label }}</span>
+      <span class="phi-meter__label">{{ label }}</span>
       <span v-if="shouldShowValue" class="phi-meter__value">{{ displayValue }}</span>
     </div>
     <div class="phi-meter__track" :class="trackClassName" data-phi-part="track">

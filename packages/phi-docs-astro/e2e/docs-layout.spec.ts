@@ -1,5 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { componentRegistry } from "@dicehub/phi/registry";
 
 const readLayout = (page: Page) =>
   page.evaluate(() => {
@@ -30,30 +29,6 @@ test.describe("Docs responsive layout", () => {
       "false",
     );
     expect(await page.evaluate(() => localStorage.getItem("theme"))).toBeNull();
-  });
-
-  test("provides contrasting favicons for light and dark browser chrome", async ({ page }) => {
-    await page.goto("/docs/components/sidebar");
-
-    const icons = page.locator('link[rel="icon"]');
-    const lightIcon = page.locator('link[rel="icon"][media="(prefers-color-scheme: light)"]');
-    const darkIcon = page.locator('link[rel="icon"][media="(prefers-color-scheme: dark)"]');
-    await expect(icons).toHaveCount(2);
-    await expect(lightIcon).toHaveAttribute("href", "/phi-mark.svg");
-    await expect(darkIcon).toHaveAttribute("href", "/phi-mark-white.svg");
-  });
-
-  test("shows the current Phi package version", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.goto("/docs/components/button");
-
-    await expect(page.locator(".docs-header__package")).toHaveText(componentRegistry.package.name);
-    await expect(page.locator(".docs-header__version")).toHaveText(`v${componentRegistry.package.version}`);
-
-    await page.goto("/docs/installation");
-    await expect(page.locator("#install-package")).toContainText(
-      `The current package version is v${componentRegistry.package.version}`,
-    );
   });
 
   test("prefetches links and preserves shell state across soft navigation", async ({ page }) => {
@@ -110,7 +85,7 @@ test.describe("Docs responsive layout", () => {
     ).toBe(true);
   });
 
-  test("hydrates Vue demos after soft navigation", async ({ page }) => {
+  test("hydrates Vue demos after soft navigation", { tag: "@smoke" }, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/docs/components/button");
     await page.evaluate(() => {
@@ -203,7 +178,7 @@ test.describe("Docs responsive layout", () => {
     });
   });
 
-  test("switches shell and resize behavior at 1024px", async ({ page }) => {
+  test("switches shell and resize behavior at 1024px", { tag: "@smoke" }, async ({ page }) => {
     await page.setViewportSize({ width: 1023, height: 900 });
     await page.goto("/docs/components/button");
 

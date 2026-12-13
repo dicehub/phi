@@ -1,5 +1,13 @@
 image: node:24-bookworm-slim
 
+# Use one pipeline per push. An open merge request gets the full browser suite.
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "dev" && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+      when: never
+    - when: always
+
 stages:
   - verify
   - deploy
@@ -25,8 +33,13 @@ default:
     - pnpm config set store-dir "$PNPM_STORE_DIR"
     - pnpm install --frozen-lockfile
 
-verify-package:
+.verify:
   stage: verify
+  rules:
+    - when: on_success
+
+verify-package:
+  extends: .verify
   script:
     - pnpm test:deployment
     - pnpm --filter @dicehub/phi typecheck
@@ -43,7 +56,7 @@ verify-package:
       - packages/phi-docs-astro/dist/
 
 verify-package-node22:
-  stage: verify
+  extends: .verify
   image: node:22.12.0-bookworm-slim
   before_script:
     - npm install -g pnpm@10.26.0
@@ -57,6 +70,13 @@ verify-package-node22:
 verify-browser:
   stage: verify
   image: mcr.microsoft.com/playwright:v1.60.0-noble
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "dev" && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH'
+      variables:
+        PLAYWRIGHT_QUICK: "1"
+    - when: on_success
+      variables:
+        PLAYWRIGHT_ALL_BROWSERS: "1"
   script:
     - pnpm --filter @dicehub/phi build
     - pnpm --filter @dicehub/phi-docs-astro exec playwright test

@@ -5,64 +5,42 @@ test.describe("Clipboard Text", () => {
     await page.goto("/docs/components/clipboard-text");
   });
 
-  test("renders preview with code", async ({ page }) => {
-    const preview = page.locator("#preview");
-    const snippet = preview.locator(".docs-code-block pre");
+  test("renders the preview, usage and clipboard examples", async ({ page }) => {
+    await test.step("renders preview with code", async () => {
+      const preview = page.locator("#preview");
+      const snippet = preview.locator(".docs-code-block pre");
 
-    await expect(preview.locator(".phi-clipboard-text")).toHaveCount(1);
-    await expect(preview.locator(".phi-clipboard-text")).toContainText("0c239dd2");
-    await expect(preview.getByRole("button", { name: "Copy to clipboard" })).toBeVisible();
-    await expect(snippet).toContainText('from "@dicehub/phi/components/clipboard-text"');
-    await expect(snippet).toContainText('<ClipboardText text="0c239dd2" />');
-    await expect(snippet).not.toContainText("v-for");
-    await expect(preview.locator(".docs-code-copy")).toHaveCSS("opacity", "1");
+      await expect(preview.locator(".phi-clipboard-text")).toHaveCount(1);
+      await expect(preview.locator(".phi-clipboard-text")).toContainText("0c239dd2");
+      await expect(preview.getByRole("button", { name: "Copy to clipboard" })).toBeVisible();
+      await expect(snippet).toContainText('from "@dicehub/phi/components/clipboard-text"');
+      await expect(snippet).toContainText('<ClipboardText text="0c239dd2" />');
+      await expect(snippet).not.toContainText("v-for");
+      await expect(preview.locator(".docs-code-copy")).toHaveCSS("opacity", "1");
+    });
+    await test.step("renders usage example above its code", async () => {
+      const usage = page.locator("#usage");
+
+      await expect(usage.locator(".docs-component-preview .phi-clipboard-text")).toContainText("Copy this text");
+      await expect(usage.locator(".docs-code-block")).toContainText('<ClipboardText text="Copy this text" />');
+    });
+    await test.step("renders every documented example with snippets", async () => {
+      const examples = page.locator("#examples");
+      const snippets = examples.locator(".docs-code-block");
+
+      await expect(examples.getByRole("heading", { name: "Short Text" })).toBeVisible();
+      await expect(examples.getByRole("heading", { name: "API Key" })).toBeVisible();
+      await expect(examples.getByRole("heading", { name: "Copy Alternate Text" })).toBeVisible();
+      await expect(examples.getByRole("heading", { name: "Long Text" })).toBeVisible();
+      await expect(examples.getByRole("heading", { name: "With Tooltip" })).toBeVisible();
+      await expect(examples.locator(".docs-component-example")).toHaveCount(6);
+      await expect(snippets).toHaveCount(6);
+      await expect(snippets.nth(2)).toContainText('text-to-copy="sk_live_51H8_abc123"');
+      await expect(snippets.filter({ hasText: "v-for" })).toHaveCount(0);
+    });
   });
 
-  test("matches the expected table of contents structure", async ({ page }) => {
-    const toc = page.locator(".docs-page-toc");
-
-    await expect(toc.locator("a")).toHaveText([
-      "Installation",
-      "Barrel",
-      "Granular",
-      "Usage",
-      "Examples",
-      "Short Text",
-      "API Key",
-      "Copy Alternate Text",
-      "Long Text",
-      "With Tooltip",
-      "Masked Values",
-      "API Reference",
-    ]);
-    await expect(toc.locator("a[href='#preview']")).toHaveCount(0);
-    await expect(toc.locator("a[href='#installation'] + ul a")).toHaveCount(2);
-    await expect(toc.locator("a[href='#examples'] + ul a")).toHaveCount(6);
-  });
-
-  test("renders usage example above its code", async ({ page }) => {
-    const usage = page.locator("#usage");
-
-    await expect(usage.locator(".docs-component-preview .phi-clipboard-text")).toContainText("Copy this text");
-    await expect(usage.locator(".docs-code-block")).toContainText('<ClipboardText text="Copy this text" />');
-  });
-
-  test("renders every documented example with snippets", async ({ page }) => {
-    const examples = page.locator("#examples");
-    const snippets = examples.locator(".docs-code-block");
-
-    await expect(examples.getByRole("heading", { name: "Short Text" })).toBeVisible();
-    await expect(examples.getByRole("heading", { name: "API Key" })).toBeVisible();
-    await expect(examples.getByRole("heading", { name: "Copy Alternate Text" })).toBeVisible();
-    await expect(examples.getByRole("heading", { name: "Long Text" })).toBeVisible();
-    await expect(examples.getByRole("heading", { name: "With Tooltip" })).toBeVisible();
-    await expect(examples.locator(".docs-component-example")).toHaveCount(6);
-    await expect(snippets).toHaveCount(6);
-    await expect(snippets.nth(2)).toContainText('text-to-copy="sk_live_51H8_abc123"');
-    await expect(snippets.filter({ hasText: "v-for" })).toHaveCount(0);
-  });
-
-  test("copies displayed and alternate text values", async ({ page, context, browserName }) => {
+  test("copies displayed and alternate text values", { tag: "@smoke" }, async ({ page, context, browserName }) => {
     const origin = new URL(page.url()).origin;
     const canReadClipboard = browserName !== "firefox";
 

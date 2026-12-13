@@ -27,6 +27,8 @@ defineOptions({ inheritAttrs: false });
 const props = withDefaults(
   defineProps<{
     activateOnFocus?: boolean;
+    ariaLabel?: string;
+    ariaLabelledby?: string;
     className?: string;
     indicatorClassName?: string;
     labels?: TabsLabels;
@@ -70,7 +72,9 @@ const canScrollEnd = ref(false);
 const canScrollStart = ref(false);
 const isDragging = ref(false);
 const generatedId = createTabsId();
-const internalValue = ref(props.selectedValue ?? props.tabs[0]?.value ?? "");
+const initialValue = () =>
+  props.selectedValue ?? props.tabs.find((item) => !item.disabled)?.value ?? props.tabs[0]?.value ?? "";
+const internalValue = ref(initialValue());
 const drag = reactive({
   moved: false,
   pointerId: -1,
@@ -94,6 +98,11 @@ const rootAttrs = computed(() => {
   return rest;
 });
 const rootId = computed(() => (typeof attrs.id === "string" && attrs.id.length > 0 ? attrs.id : generatedId));
+const listAttrs = computed(() => ({
+  // Keep Ark's translated list label when no explicit label is supplied.
+  ...(props.ariaLabel !== undefined && { "aria-label": props.ariaLabel }),
+  ...(props.ariaLabelledby !== undefined && { "aria-labelledby": props.ariaLabelledby }),
+}));
 const rootClass = computed(() => [
   tabsVariants({ variant: resolvedVariant.value, size: resolvedSize.value }),
   attrs.class,
@@ -208,7 +217,7 @@ const itemTag = (item: TabsItem) => item.as ?? (item.href ? "a" : "button");
 const itemAttrs = (item: TabsItem) => {
   if (item.href || item.as) {
     return {
-      href: item.href,
+      href: item.disabled ? undefined : item.href,
       rel: item.rel ?? (item.target === "_blank" ? "noopener noreferrer" : undefined),
       target: item.target,
       type: itemTag(item) === "button" ? "button" : undefined,
@@ -296,7 +305,7 @@ watch(
   () => [props.selectedValue, props.tabs] as const,
   () => {
     if (!isValueControlled.value) {
-      internalValue.value = props.selectedValue ?? props.tabs[0]?.value ?? "";
+      internalValue.value = initialValue();
     }
     scheduleOverflowCheck();
   },
@@ -341,11 +350,13 @@ onBeforeUnmount(() => {
     <div
       v-if="resolvedVariant === 'segmented'"
       class="phi-tabs__background"
+      data-phi-part="track"
       aria-hidden="true"
     />
 
     <TabList
       ref="listRef"
+      v-bind="listAttrs"
       :class="listClass"
       :data-overflowing="isOverflowing || undefined"
       :data-scroll-end="canScrollEnd || undefined"
@@ -363,6 +374,7 @@ onBeforeUnmount(() => {
         <TabTrigger
           v-if="!item.href && !item.as"
           :value="item.value"
+          :disabled="item.disabled"
           :class="itemClass(item)"
           data-phi-part="tab"
           type="button"
@@ -372,6 +384,7 @@ onBeforeUnmount(() => {
         <TabTrigger
           v-else
           :value="item.value"
+          :disabled="item.disabled"
           as-child
         >
           <component

@@ -7,19 +7,30 @@ const radioDemo = (page: Page, variant = "segmented") => page.locator(`.segmente
 test.describe("DatePicker outside months", () => {
   test.beforeEach(async ({ page }) => { await page.goto("/docs/components/date-picker"); });
 
-  test("hides duplicate date controls and range highlights in both month panels", async ({ page }) => {
+  test("hides duplicate dates before and after month navigation", async ({ page }) => {
     const demo = dateDemo(page);
-    await expect(demo.locator(".phi-date-picker-month")).toHaveCount(2);
-    const hidden = demo.locator(".phi-date-picker-table-cell[data-hidden]");
-    await expect.poll(() => hidden.count()).toBeGreaterThan(0);
-    expect(await hidden.evaluateAll(cells => cells.every(cell => getComputedStyle(cell).visibility === "hidden" && cell.getAttribute("aria-hidden") === "true" && !cell.querySelector(".phi-date-picker-cell-trigger")))).toBe(true);
-    for (const value of ["2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03"]) {
-      await expect(dateButton(demo, value)).toHaveCount(1);
-      await expect(dateButton(demo, value)).toBeVisible();
-      await expect(dateButton(demo, value)).toHaveAttribute("data-in-range", "");
-    }
-    const ids = await demo.locator(".phi-date-picker-cell-trigger").evaluateAll(cells => cells.map(cell => cell.id));
-    expect(new Set(ids).size).toBe(ids.length);
+
+    await test.step("hides duplicate date controls and range highlights in both month panels", async () => {
+      await expect(demo.locator(".phi-date-picker-month")).toHaveCount(2);
+      const hidden = demo.locator(".phi-date-picker-table-cell[data-hidden]");
+      await expect.poll(() => hidden.count()).toBeGreaterThan(0);
+      expect(await hidden.evaluateAll(cells => cells.every(cell => getComputedStyle(cell).visibility === "hidden" && cell.getAttribute("aria-hidden") === "true" && !cell.querySelector(".phi-date-picker-cell-trigger")))).toBe(true);
+      for (const value of ["2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03"]) {
+        await expect(dateButton(demo, value)).toHaveCount(1);
+        await expect(dateButton(demo, value)).toBeVisible();
+        await expect(dateButton(demo, value)).toHaveAttribute("data-in-range", "");
+      }
+      const ids = await demo.locator(".phi-date-picker-cell-trigger").evaluateAll(cells => cells.map(cell => cell.id));
+      expect(new Set(ids).size).toBe(ids.length);
+    });
+
+    await test.step("retains outside-day hiding after calendar navigation", async () => {
+      await demo.getByRole("button", { name: "Next month", exact: true }).click();
+      await expect(dateButton(demo, "2026-09-29")).toHaveCount(0);
+      await expect.poll(() => demo.locator(".phi-date-picker-table-cell[data-hidden]").count()).toBeGreaterThan(0);
+      const values = await demo.locator(".phi-date-picker-cell-trigger").evaluateAll(cells => cells.map(cell => cell.getAttribute("data-value")));
+      expect(new Set(values).size).toBe(values.length);
+    });
   });
 
   test("inherits root overrides, accepts Calendar overrides, and updates month-count defaults", async ({ page }) => {
@@ -44,7 +55,7 @@ test.describe("DatePicker outside months", () => {
     await expect(demo.getByLabel("Selected dates")).toHaveText("2026-09-29 to 2026-10-03");
   });
 
-  test("selects ranges in both directions and moves keyboard focus across panels", async ({ page }) => {
+  test("selects ranges in both directions and moves keyboard focus across panels", { tag: "@smoke" }, async ({ page }) => {
     const demo = dateDemo(page);
     await dateButton(demo, "2026-09-30").click();
     await dateButton(demo, "2026-10-02").click();
@@ -64,15 +75,6 @@ test.describe("DatePicker outside months", () => {
     await expect(dateButton(demo, "2026-10-02")).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(demo.getByLabel("Selected dates")).toHaveText("2026-10-01 to 2026-10-02");
-  });
-
-  test("retains outside-day hiding after calendar navigation", async ({ page }) => {
-    const demo = dateDemo(page);
-    await demo.getByRole("button", { name: "Next month", exact: true }).click();
-    await expect(dateButton(demo, "2026-09-29")).toHaveCount(0);
-    await expect.poll(() => demo.locator(".phi-date-picker-table-cell[data-hidden]").count()).toBeGreaterThan(0);
-    const values = await demo.locator(".phi-date-picker-cell-trigger").evaluateAll(cells => cells.map(cell => cell.getAttribute("data-value")));
-    expect(new Set(values).size).toBe(values.length);
   });
 
   test("supports explicit inline Content and gives nested pickers their own focus container", async ({ page }) => {
@@ -119,7 +121,7 @@ test.describe("DatePicker outside months", () => {
 test.describe("Segmented Radio", () => {
   test.beforeEach(async ({ page }) => { await page.goto("/docs/components/radio"); });
 
-  test("preserves radio semantics, pointer selection, and one keyboard change event", async ({ page }) => {
+  test("preserves radio semantics, pointer selection, and one keyboard change event", { tag: "@smoke" }, async ({ page }) => {
     const demo = radioDemo(page);
     const group = demo.getByRole("group", { name: "Theme", exact: true });
     await expect(group).toHaveAttribute("data-orientation", "horizontal");
@@ -136,35 +138,37 @@ test.describe("Segmented Radio", () => {
     await expect(group.locator(".phi-radio--checked")).toHaveCSS("outline-style", "solid");
   });
 
-  test("keeps checked colors on hover and changes unchecked hover backgrounds", async ({ page }) => {
-    const group = radioDemo(page).getByRole("group", { name: "Theme", exact: true });
-    const checked = group.locator(".phi-radio--checked");
-    const background = (item: Locator) => item.evaluate(element => getComputedStyle(element, "::before").backgroundColor);
-    const color = await background(checked);
-    await checked.hover();
-    expect(await background(checked)).toBe(color);
-    const light = group.locator(".phi-radio").first();
-    await light.hover();
-    expect(await background(light)).not.toBe("rgba(0, 0, 0, 0)");
-    expect(await background(light)).not.toBe(color);
-  });
+  test("preserves hover, disabled, and validation states", async ({ page }) => {
+    await test.step("keeps checked colors on hover and changes unchecked hover backgrounds", async () => {
+      const group = radioDemo(page).getByRole("group", { name: "Theme", exact: true });
+      const checked = group.locator(".phi-radio--checked");
+      const background = (item: Locator) => item.evaluate(element => getComputedStyle(element, "::before").backgroundColor);
+      const color = await background(checked);
+      await checked.hover();
+      expect(await background(checked)).toBe(color);
+      const light = group.locator(".phi-radio").first();
+      await light.hover();
+      expect(await background(light)).not.toBe("rgba(0, 0, 0, 0)");
+      expect(await background(light)).not.toBe(color);
+    });
 
-  test("honors disabled fieldsets and items and keeps error rendering", async ({ page }) => {
-    const demo = radioDemo(page, "segmented-states");
-    const disabled = demo.getByRole("group", { name: "Disabled plan", exact: true });
-    for (const radio of await disabled.getByRole("radio").all()) await expect(radio).toBeDisabled();
-    await expect(disabled.locator(".phi-radio").first()).toHaveCSS("opacity", "0.5");
-    await disabled.locator(".phi-radio").last().click({ force: true });
-    await expect(disabled.getByRole("radio", { name: "Monthly", exact: true })).toBeChecked();
-    const available = demo.getByRole("group", { name: "Availability", exact: true });
-    await available.getByRole("radio", { name: "Ready", exact: true }).focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(available.getByRole("radio", { name: "Done", exact: true })).toBeChecked();
-    await expect(available.getByRole("radio", { name: "Paused", exact: true })).not.toBeChecked();
-    const invalid = demo.getByRole("group", { name: "Required plan", exact: true });
-    await expect(invalid).toHaveAttribute("aria-invalid", "true");
-    await expect(invalid.locator(".phi-radio-group__error")).toHaveText("Choose a plan");
-    await expect(invalid.locator(".phi-radio").first()).not.toHaveCSS("box-shadow", "none");
+    await test.step("honors disabled fieldsets and items and keeps error rendering", async () => {
+      const demo = radioDemo(page, "segmented-states");
+      const disabled = demo.getByRole("group", { name: "Disabled plan", exact: true });
+      for (const radio of await disabled.getByRole("radio").all()) await expect(radio).toBeDisabled();
+      await expect(disabled.locator(".phi-radio").first()).toHaveCSS("opacity", "0.5");
+      await disabled.locator(".phi-radio").last().click({ force: true });
+      await expect(disabled.getByRole("radio", { name: "Monthly", exact: true })).toBeChecked();
+      const available = demo.getByRole("group", { name: "Availability", exact: true });
+      await available.getByRole("radio", { name: "Ready", exact: true }).focus();
+      await page.keyboard.press("ArrowRight");
+      await expect(available.getByRole("radio", { name: "Done", exact: true })).toBeChecked();
+      await expect(available.getByRole("radio", { name: "Paused", exact: true })).not.toBeChecked();
+      const invalid = demo.getByRole("group", { name: "Required plan", exact: true });
+      await expect(invalid).toHaveAttribute("aria-invalid", "true");
+      await expect(invalid.locator(".phi-radio-group__error")).toHaveText("Choose a plan");
+      await expect(invalid.locator(".phi-radio").first()).not.toHaveCSS("box-shadow", "none");
+    });
   });
 
   test("keeps custom legends outside the row and ignores item appearance overrides", async ({ page }) => {

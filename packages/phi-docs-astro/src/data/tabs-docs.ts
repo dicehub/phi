@@ -17,12 +17,12 @@ ${baseTabsCode}
 <template>
   <div class="tabs-demo__stack">
     <div>
-      <p class="tabs-demo__label">Segmented (default)</p>
-      <Tabs :tabs="tabs" selected-value="tab1" variant="segmented" />
+      <p id="tabs-segmented-label" class="tabs-demo__label">Segmented (default)</p>
+      <Tabs :tabs="tabs" aria-labelledby="tabs-segmented-label" selected-value="tab1" variant="segmented" />
     </div>
     <div>
-      <p class="tabs-demo__label">Underline</p>
-      <Tabs :tabs="tabs" selected-value="tab1" variant="underline" />
+      <p id="tabs-underline-label" class="tabs-demo__label">Underline</p>
+      <Tabs :tabs="tabs" aria-labelledby="tabs-underline-label" selected-value="tab1" variant="underline" />
     </div>
   </div>
 </template>`;
@@ -37,17 +37,22 @@ const tabs = [
 </script>
 
 <template>
-  <Tabs :tabs="tabs" selected-value="overview" />
+  <Tabs :tabs="tabs" aria-label="Account sections" selected-value="overview" />
 </template>`;
 
 const segmentedCode = `<script setup>
 import { Tabs } from "@dicehub/phi/components/tabs";
 
-${baseTabsCode}
+const projectTabs = [
+  { value: "billing", label: "Billing", href: "/billing", disabled: true },
+  { value: "overview", label: "Overview" },
+  { value: "reports", label: "Reports", disabled: true },
+  { value: "settings", label: "Settings" },
+];
 </script>
 
 <template>
-  <Tabs :tabs="tabs" selected-value="tab1" variant="segmented" />
+  <Tabs :tabs="projectTabs" aria-label="Project sections" />
 </template>`;
 
 const underlineCode = `<script setup>
@@ -57,7 +62,7 @@ ${baseTabsCode}
 </script>
 
 <template>
-  <Tabs :tabs="tabs" selected-value="tab1" variant="underline" />
+  <Tabs :tabs="tabs" aria-label="Sections" selected-value="tab1" variant="underline" />
 </template>`;
 
 const smallSizeCode = `<script setup>
@@ -69,12 +74,12 @@ ${baseTabsCode}
 <template>
   <div class="tabs-demo__stack">
     <div>
-      <p class="tabs-demo__label">Segmented sm</p>
-      <Tabs :tabs="tabs" selected-value="tab1" size="sm" />
+      <p id="tabs-sm-segmented-label" class="tabs-demo__label">Segmented sm</p>
+      <Tabs :tabs="tabs" aria-labelledby="tabs-sm-segmented-label" selected-value="tab1" size="sm" />
     </div>
     <div>
-      <p class="tabs-demo__label">Underline sm</p>
-      <Tabs :tabs="tabs" selected-value="tab1" variant="underline" size="sm" />
+      <p id="tabs-sm-underline-label" class="tabs-demo__label">Underline sm</p>
+      <Tabs :tabs="tabs" aria-labelledby="tabs-sm-underline-label" selected-value="tab1" variant="underline" size="sm" />
     </div>
   </div>
 </template>`;
@@ -90,7 +95,7 @@ const activeTab = ref("tab1");
 
 <template>
   <div class="tabs-demo__stack">
-    <Tabs v-model:value="activeTab" :tabs="tabs" />
+    <Tabs v-model:value="activeTab" :tabs="tabs" aria-label="Controlled sections" />
     <p class="tabs-demo__status">Active tab: <code>{{ activeTab }}</code></p>
   </div>
 </template>`;
@@ -117,7 +122,7 @@ const tabs = [
   <div class="tabs-demo__overflow">
     <label><input v-model="rtl" type="checkbox" /> Right-to-left tabs</label>
     <PrimitiveLocaleProvider :locale="rtl ? 'ar-EG' : 'en-US'">
-      <Tabs :tabs="tabs" selected-value="overview" />
+      <Tabs :tabs="tabs" aria-label="Workspace sections" selected-value="overview" />
     </PrimitiveLocaleProvider>
   </div>
 </template>`;
@@ -127,7 +132,7 @@ export const tabsExamples = [
     id: "segmented-default",
     title: "Segmented (Default)",
     variant: "segmented",
-    description: "A pill-shaped indicator slides between tabs on a subtle background.",
+    description: "The indicator fills the track. The first enabled tab is selected by default. Arrow keys skip disabled tabs, and disabled links do not navigate.",
     code: segmentedCode,
   },
   {
@@ -141,7 +146,7 @@ export const tabsExamples = [
     id: "small-size",
     title: "Small Size",
     variant: "small",
-    description: "Use `size=\"sm\"` for a compact tab bar that matches input `size=\"sm\"` height (`h-6.5` / 26px). Useful inside toolbars and filter rows.",
+    description: "Use `size=\"sm\"` for a compact tab bar. Segmented tabs are 22px high and underline tabs are 26px high at the default font size.",
     code: smallSizeCode,
   },
   {

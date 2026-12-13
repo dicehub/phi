@@ -133,7 +133,7 @@ test.describe("DatePicker theme and range refresh", () => {
     }
   });
 
-  test("keeps one-day ranges round and reverses band edges, navigation, and keys in RTL", async ({ page }) => {
+  test("keeps one-day ranges round and reverses band edges, navigation, and keys in RTL", { tag: "@smoke" }, async ({ page }) => {
     const root = demo(page);
     await root.getByRole("button", { name: "Select one-day range", exact: true }).click();
     await expect(day(root, "2026-09-29")).toHaveCSS("border-radius", "6px");

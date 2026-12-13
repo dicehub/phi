@@ -245,15 +245,16 @@ const toastManager = createPhiToastManager();
   <Toasty :toast-manager="toastManager">
     <Button
       @click="toastManager.add({
-        title: 'Need help?',
-        description: 'Get assistance with your deployment.',
+        title: 'Update available',
+        description: 'A new version is ready.',
+        variant: 'info',
         actions: [
-          { children: 'Support', variant: 'secondary' },
-          { children: 'Ask AI', variant: 'primary' },
+          { children: 'Release notes', closeOnClick: true },
+          { children: 'Update', variant: 'primary', size: 'base', closeOnClick: true },
         ],
       })"
     >
-      Show with actions
+      Show info with actions
     </Button>
   </Toasty>
 </template>`;
@@ -408,7 +409,7 @@ export const toastExamples = [
     id: "action-buttons",
     title: "Action Buttons",
     variant: "actions",
-    description: "Add action buttons to toasts for user interaction.",
+    description: "Status toasts use the same accent for text and `primary` and `secondary` actions. Default toasts keep standard button colors.",
     code: toastActionsCode,
   },
   {
@@ -534,7 +535,7 @@ export const toastOptionsProps = [
     name: "actions",
     type: "ToastAction[]",
     defaultValue: "-",
-    description: "Array of button props rendered as action buttons.",
+    description: "Actions default to the secondary variant and sm size. Set size on each action to change it.",
   },
   {
     name: "timeout",

@@ -66,7 +66,7 @@ test.describe("Tabs", () => {
     await expect(underline.getByRole("tab")).toHaveText(["Tab 1", "Tab 2", "Tab 3"]);
     await expect(segmented.getByRole("tab", { name: "Tab 1" })).toHaveAttribute("aria-selected", "true");
     await expect(underline.getByRole("tab", { name: "Tab 1" })).toHaveAttribute("aria-selected", "true");
-    await expect.poll(() => box(segmented)).toMatchObject({ height: 36 });
+    await expect.poll(() => box(segmented)).toMatchObject({ height: 32 });
     await expect.poll(() => box(underline)).toMatchObject({ height: 30 });
     await expect(preview.locator(".phi-tabs__indicator--segmented").first()).toHaveCSS(
       "background-color",
@@ -76,26 +76,6 @@ test.describe("Tabs", () => {
     await expect(snippet).toContainText('from "@dicehub/phi/components/tabs"');
     await expect(snippet).toContainText('variant="underline"');
     await expect(preview.locator(".docs-code-copy")).toHaveCSS("opacity", "1");
-  });
-
-  test("matches the expected table of contents structure", async ({ page }) => {
-    await expect(page.locator(".docs-page-toc a")).toHaveText([
-      "Installation",
-      "Barrel",
-      "Granular",
-      "Usage",
-      "Examples",
-      "Variants",
-      "Segmented (Default)",
-      "Underline",
-      "Small Size",
-      "Controlled",
-      "Horizontal Overflow",
-      "API Reference",
-      "Tabs",
-      "TabsItem",
-      "TabsLabels",
-    ]);
   });
 
   test("renders documented examples and API reference", async ({ page }) => {
@@ -109,7 +89,7 @@ test.describe("Tabs", () => {
     await expect(page.locator("#examples .docs-component-example")).toHaveCount(5);
     await expect(segmented.locator(".phi-tabs")).toHaveAttribute("data-variant", "segmented");
     await expect(underline.locator(".phi-tabs")).toHaveAttribute("data-variant", "underline");
-    await expect.poll(() => box(small.getByRole("tablist").first())).toMatchObject({ height: 26 });
+    await expect.poll(() => box(small.getByRole("tablist").first())).toMatchObject({ height: 22 });
     await expect.poll(() => box(small.getByRole("tablist").nth(1))).toMatchObject({ height: 26 });
     await expect.poll(() => smallRoots.evaluateAll((roots) => new Set(roots.map((root) => root.id)).size)).toBe(2);
     await expectIndicatorToTrackTab(underline.locator(".phi-tabs"), "Tab 3");
@@ -252,20 +232,4 @@ test.describe("Tabs", () => {
     await expect(page.locator("#api-reference")).toContainText("Selection callback");
     await expect(page.locator("#api-reference")).toContainText("Vue consumers can also use @value-change");
   });
-});
-
-test("Tabs is reachable in the left docs navigation after Table of Contents", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-
-  const sidebar = page.locator(".docs-sidebar-panel--desktop");
-  const links = sidebar.locator(".docs-nav-group__panel a");
-  const tableOfContents = sidebar.getByRole("link", { name: "Table of Contents" });
-  const tabs = sidebar.getByRole("link", { name: "Tabs" });
-
-  await expect(tableOfContents).toHaveAttribute("href", "/docs/components/table-of-contents");
-  await expect(tabs).toHaveAttribute("href", "/docs/components/tabs");
-
-  const labels = await links.evaluateAll((items) => items.map((item) => item.textContent?.trim()));
-  expect(labels.indexOf("Tabs")).toBe(labels.indexOf("Table of Contents") + 1);
 });

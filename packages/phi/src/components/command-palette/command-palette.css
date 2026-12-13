@@ -157,7 +157,7 @@
 }
 
 .phi-command-palette-item[data-highlighted] {
-  background: rgba(16, 24, 40, 0.035);
+  background: var(--phi-fill, #e5e5e5);
 }
 
 .phi-command-palette-item[data-disabled] {
@@ -342,9 +342,4 @@
 html.phi-docs-root[data-mode="dark"] .phi-command-palette-backdrop,
 :root[data-theme="dark"] .phi-command-palette-backdrop {
   background: rgba(0, 0, 0, 0.72);
-}
-
-html.phi-docs-root[data-mode="dark"] .phi-command-palette-item[data-highlighted],
-:root[data-theme="dark"] .phi-command-palette-item[data-highlighted] {
-  background: rgba(255, 255, 255, 0.08);
 }

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 for (const [width, gap] of [[1280, 32], [390, 16]]) {
-  test(`positions the toast and its close button at inline end at ${width}px`, async ({ page }) => {
+  test(`positions the toast and its close button at inline end at ${width}px`, { tag: "@smoke" }, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/docs/components/toast");

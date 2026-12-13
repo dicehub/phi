@@ -1,3 +1,5 @@
+import type { VNode } from "vue";
+
 export const BUTTON_VARIANTS = [
   "primary",
   "secondary",
@@ -20,6 +22,21 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
 export type ButtonShape = (typeof BUTTON_SHAPES)[number];
 export type ButtonTone = (typeof BUTTON_TONES)[number];
 export type ResolvedButtonShape = Exclude<ButtonShape, "default">;
+
+// A disabled button cannot open its own tooltip. Keep the reason available
+// even when the focusable tooltip wrapper is inactive.
+export function disabledTitleAttrs(title: string | undefined, attrs: Record<string, unknown>, label?: VNode[]) {
+  if (!title) return {};
+  const text = label?.length === 1 ? label[0].children : undefined;
+  if (!label?.length && !attrs["aria-label"] && !attrs["aria-labelledby"]) return { "aria-label": title };
+  if (
+    attrs["aria-description"] ||
+    attrs["aria-describedby"] ||
+    attrs["aria-label"] === title ||
+    (typeof text === "string" && text.trim() === title)
+  ) return {};
+  return { "aria-description": title };
+}
 
 const toneVariantMap: Record<ButtonTone, ButtonVariant> = {
   accent: "primary",

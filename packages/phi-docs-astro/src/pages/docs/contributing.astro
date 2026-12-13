@@ -121,9 +121,16 @@ pnpm --filter @dicehub/phi-docs-astro test:markdown`;
           <p>Run these commands from the repository root before you request review:</p>
           <CodeBlock code={checksCode} lang="bash" />
           <p>
-            The checks cover generated files, types, library behavior, browser behavior, the packed package,
-            and HTML and Markdown documentation. The local browser suite uses Chromium.
-            CI also runs selected tests in Firefox and WebKit.
+            The checks cover generated files, types, library behavior, browser behavior, and the packed package.
+            Run <code>pnpm test:markdown</code> in the docs package after the build to check the generated HTML and Markdown.
+          </p>
+          <p>
+            The default local browser run uses Chromium. In <code>packages/phi-docs-astro</code>, run{" "}
+            <code>pnpm exec playwright install firefox webkit</code> to install the other browsers.
+            Use <code>pnpm test:e2e:changed</code> for tests changed since <code>origin/dev</code>.
+            Feature branch CI runs <code>pnpm test:e2e:quick</code> for Chromium and selected Firefox and WebKit cases.
+            Merge requests and releases run the full suite. Use <code>pnpm test:e2e:full</code> for changes to
+            shared components or styles.
           </p>
         </section>
 

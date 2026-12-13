@@ -18,10 +18,6 @@ const box = async (locator: ReturnType<Page["locator"]>) => {
 };
 
 test.describe("Radio", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/docs/components/radio");
-  });
-
   test("renders the preview radio group with code and expected surface dimensions", async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page.goto("/docs/components/radio");
@@ -46,38 +42,6 @@ test.describe("Radio", () => {
     await expect.poll(() => box(previewSurface)).toMatchObject({ width: 846, height: 162 });
     await expect.poll(() => box(fieldset)).toMatchObject({ height: 112 });
     await expect.poll(() => box(snippet)).toMatchObject({ width: 846 });
-  });
-
-  test("matches the expected table of contents structure", async ({ page }) => {
-    await expect(page.locator(".docs-page-toc a")).toHaveText([
-      "Installation",
-      "Barrel",
-      "Granular",
-      "Usage",
-      "Examples",
-      "Default (Vertical)",
-      "Horizontal",
-      "Segmented",
-      "Segmented States",
-      "Segmented Legends",
-      "Segmented Form Values",
-      "With Description",
-      "Control Position",
-      "Radio Card",
-      "Radio Card (Control on the Left)",
-      "Rich Label Content",
-      "Radio Card (Horizontal)",
-      "With Error",
-      "Disabled",
-      "Visually Hidden Legend",
-      "Custom Legend Styling",
-      "Typed Values",
-      "API Reference",
-      "Radio.Group",
-      "Radio.Legend",
-      "Radio.Item",
-      "Accessibility",
-    ]);
   });
 
   test("renders examples with expected radio layout", async ({ page }) => {

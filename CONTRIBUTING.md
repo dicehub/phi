@@ -66,7 +66,26 @@ pnpm --filter @dicehub/phi-docs-astro test:markdown
 
 On Node.js 22, set `NODE_OPTIONS=--experimental-strip-types` before you run the gate.
 
-The browser test suite uses Chromium locally. CI also tests Firefox and WebKit.
+The default local browser run uses Chromium. To run the cross-browser suites,
+install the other engines once with
+`pnpm --filter @dicehub/phi-docs-astro exec playwright install firefox webkit`.
+
+| When | Command in the repository root | Coverage |
+|---|---|---|
+| During development | `pnpm --filter @dicehub/phi-docs-astro test:e2e:changed` | Tests that Playwright identifies as changed since `origin/dev` |
+| Branch pushes | `pnpm --filter @dicehub/phi-docs-astro test:e2e:quick` | All Chromium cases and the Firefox and WebKit cases tagged `@smoke` |
+| Before merge or release | `pnpm --filter @dicehub/phi-docs-astro test:e2e:full` | All Chromium cases and every case in the Firefox and WebKit file list |
+
+Playwright cannot trace every dependency in the built docs. Use the full run
+for shared components, styles, or infrastructure. GitLab runs the full suite
+for merge requests, `dev`, the default branch, tags, and scheduled pipelines.
+An open merge request replaces the feature branch pipeline on push.
+
+Keep interaction, layout and hydration checks in Playwright. Check static
+headings, snippets and API tables in `src/lib/*.test.mjs` in the docs package.
+The `test:markdown` command checks both HTML and Markdown after the docs build.
+For cross-browser behavior, add the spec to `smokeSpecs` in `playwright.config.ts`
+and tag the cases that need to run on every branch push with `@smoke`.
 
 Docs analytics is optional. The build includes the Umami tracker only when both
 `PUBLIC_UMAMI_SCRIPT_URL` and `PUBLIC_UMAMI_WEBSITE_ID` are set. Maintainers supply

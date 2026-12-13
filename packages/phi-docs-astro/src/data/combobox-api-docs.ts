@@ -76,6 +76,8 @@ export const apiGroups = [
     id: "combobox-content-api",
     props: [
       { name: "class", type: "string", defaultValue: "-", description: "Additional classes for dropdown width, height, and appearance." },
+      { name: "initialFocusEl", type: "() => HTMLElement | null", defaultValue: "Ark default", description: "Returns the element to focus when the popup opens, such as a search field below TriggerValue." },
+      { name: "finalFocusEl", type: "() => HTMLElement | null", defaultValue: "Ark default", description: "Returns the element to focus after selection or dismissal with Escape. Clicking or tabbing outside keeps focus at the new location." },
       { name: "arrowPadding", type: "number", defaultValue: "Root value", description: "Minimum space between an arrow and a content corner." },
       { name: "boundary", type: 'Boundary | (() => Boundary) | "clipping-ancestors"', defaultValue: "Root value", description: "Boundary used to detect popup overflow." },
       { name: "fitViewport", type: "boolean", defaultValue: "Root value", description: "Limits the popup to the available viewport size." },

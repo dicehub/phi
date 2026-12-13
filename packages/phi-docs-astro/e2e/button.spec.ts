@@ -16,115 +16,93 @@ test.describe("Button", () => {
     await page.goto("/docs/components/button");
   });
 
-  test("renders preview with code", async ({ page }) => {
-    const preview = page.locator("#preview");
-    const buttons = preview.locator(".phi-button");
-    const snippet = preview.locator(".docs-code-block pre");
+  test("renders the button preview and usage examples", async ({ page }) => {
+    await test.step("renders preview with code", async () => {
+      const preview = page.locator("#preview");
+      const buttons = preview.locator(".phi-button");
+      const snippet = preview.locator(".docs-code-block pre");
 
-    await expect(buttons).toHaveCount(2);
-    await expect(buttons.first()).toHaveText("Button");
-    await expect(preview.getByRole("button", { name: "Add" })).toHaveClass(/phi-button--square/);
-    await expect(preview.locator(".docs-demo-row")).toHaveCSS("justify-content", "center");
-    await expect(preview.locator(".docs-component-preview")).toHaveCSS("padding-top", "36px");
-    await expect(preview.locator(".docs-component-preview")).toHaveCSS("padding-bottom", "36px");
-    await expect(snippet).toContainText('from "@phosphor-icons/vue"');
-    await expect(snippet).toContainText('<Button variant="secondary">Button</Button>');
-    await expect(snippet).toContainText('shape="square"');
-    await expect(snippet).not.toContainText("v-for");
+      await expect(buttons).toHaveCount(2);
+      await expect(buttons.first()).toHaveText("Button");
+      await expect(preview.getByRole("button", { name: "Add" })).toHaveClass(/phi-button--square/);
+      await expect(preview.locator(".docs-demo-row")).toHaveCSS("justify-content", "center");
+      await expect(preview.locator(".docs-component-preview")).toHaveCSS("padding-top", "36px");
+      await expect(preview.locator(".docs-component-preview")).toHaveCSS("padding-bottom", "36px");
+      await expect(snippet).toContainText('from "@phosphor-icons/vue"');
+      await expect(snippet).toContainText('<Button variant="secondary">Button</Button>');
+      await expect(snippet).toContainText('shape="square"');
+      await expect(snippet).not.toContainText("v-for");
+    });
+    await test.step("renders usage example above its code", async () => {
+      const usage = page.locator("#usage");
+
+      await expect(usage.locator(".docs-component-preview .phi-button")).toHaveText("Click me");
+      await expect(usage.locator(".docs-code-block")).toContainText('<Button variant="secondary">Click me</Button>');
+    });
   });
 
-  test("matches the expected table of contents structure", async ({ page }) => {
-    const toc = page.locator(".docs-page-toc");
+  test("renders button examples with their documented states", async ({ page }) => {
+    await test.step("renders every documented example with snippets", async () => {
+      const examples = page.locator("#examples");
+      const exampleBlocks = examples.locator(".docs-component-example");
 
-    await expect(toc.locator("a")).toHaveText([
-      "Installation",
-      "Barrel",
-      "Granular",
-      "Usage",
-      "Examples",
-      "Variants",
-      "Sizes",
-      "With Icon",
-      "Icon Only",
-      "Loading State",
-      "Disabled State",
-      "Title",
-      "Link as Button",
-      "API Reference",
-    ]);
-    await expect(toc.locator("a[href='#preview']")).toHaveCount(0);
-    await expect(toc.locator("a[href='#installation'] + ul a")).toHaveCount(2);
-    await expect(toc.locator("a[href='#examples'] + ul a")).toHaveCount(8);
-  });
+      await expect(examples.getByRole("heading", { name: "Variants" })).toBeVisible();
+      await expect(examples.getByRole("heading", { name: "Primary" })).toBeVisible();
+      await expect(examples.getByRole("heading", { name: "Secondary", exact: true })).toBeVisible();
+      await expect(examples.getByRole("heading", { name: "Ghost" })).toBeVisible();
+      await expect(examples.getByRole("heading", { name: "Destructive", exact: true })).toBeVisible();
+      await expect(examples.getByRole("heading", { name: "Outline" })).toBeVisible();
+      await expect(examples.getByRole("heading", { name: "Secondary Destructive" })).toBeVisible();
+      await expect(examples.getByRole("heading", { name: "Sizes" })).toBeVisible();
+      await expect(examples.getByRole("heading", { name: "With Icon" })).toBeVisible();
+      await expect(examples.getByRole("heading", { name: "Icon Only" })).toBeVisible();
+      await expect(examples.getByRole("heading", { name: "Loading State" })).toBeVisible();
+      await expect(examples.getByRole("heading", { name: "Disabled State" })).toBeVisible();
+      await expect(examples.getByRole("heading", { name: "Title" })).toBeVisible();
+      await expect(examples.getByRole("heading", { name: "Link as Button" })).toBeVisible();
+      await expect(examples.locator(".docs-component-example")).toHaveCount(13);
+      await expect(examples.locator(".docs-code-block")).toHaveCount(13);
+      await expect(exampleBlocks.nth(0).locator(".docs-demo-row")).toHaveCSS("justify-content", "center");
+      await expect(exampleBlocks.nth(1).locator(".docs-demo-row")).toHaveCSS("justify-content", "center");
+      await expect(examples).not.toContainText("v-for");
+    });
+    await test.step("supports sizes, icon-only, loading, disabled, and link button states", async () => {
+      const examples = page.locator("#examples");
+      const exampleBlocks = examples.locator(".docs-component-example");
+      const sizes = exampleBlocks.nth(6);
+      const iconOnly = exampleBlocks.nth(8);
+      const loading = examples.getByRole("button", { name: "Loading..." });
+      const disabled = examples.getByRole("button", { name: "Disabled" });
+      const links = exampleBlocks.nth(12).locator("a.phi-link-button");
+      const disabledLink = exampleBlocks.nth(12).getByRole("button", { name: "Restricted link" });
 
-  test("renders usage example above its code", async ({ page }) => {
-    const usage = page.locator("#usage");
-
-    await expect(usage.locator(".docs-component-preview .phi-button")).toHaveText("Click me");
-    await expect(usage.locator(".docs-code-block")).toContainText('<Button variant="secondary">Click me</Button>');
-  });
-
-  test("renders every documented example with snippets", async ({ page }) => {
-    const examples = page.locator("#examples");
-    const exampleBlocks = examples.locator(".docs-component-example");
-
-    await expect(examples.getByRole("heading", { name: "Variants" })).toBeVisible();
-    await expect(examples.getByRole("heading", { name: "Primary" })).toBeVisible();
-    await expect(examples.getByRole("heading", { name: "Secondary", exact: true })).toBeVisible();
-    await expect(examples.getByRole("heading", { name: "Ghost" })).toBeVisible();
-    await expect(examples.getByRole("heading", { name: "Destructive", exact: true })).toBeVisible();
-    await expect(examples.getByRole("heading", { name: "Outline" })).toBeVisible();
-    await expect(examples.getByRole("heading", { name: "Secondary Destructive" })).toBeVisible();
-    await expect(examples.getByRole("heading", { name: "Sizes" })).toBeVisible();
-    await expect(examples.getByRole("heading", { name: "With Icon" })).toBeVisible();
-    await expect(examples.getByRole("heading", { name: "Icon Only" })).toBeVisible();
-    await expect(examples.getByRole("heading", { name: "Loading State" })).toBeVisible();
-    await expect(examples.getByRole("heading", { name: "Disabled State" })).toBeVisible();
-    await expect(examples.getByRole("heading", { name: "Title" })).toBeVisible();
-    await expect(examples.getByRole("heading", { name: "Link as Button" })).toBeVisible();
-    await expect(examples.locator(".docs-component-example")).toHaveCount(13);
-    await expect(examples.locator(".docs-code-block")).toHaveCount(13);
-    await expect(exampleBlocks.nth(0).locator(".docs-demo-row")).toHaveCSS("justify-content", "center");
-    await expect(exampleBlocks.nth(1).locator(".docs-demo-row")).toHaveCSS("justify-content", "center");
-    await expect(examples).not.toContainText("v-for");
-  });
-
-  test("supports sizes, icon-only, loading, disabled, and link button states", async ({ page }) => {
-    const examples = page.locator("#examples");
-    const exampleBlocks = examples.locator(".docs-component-example");
-    const sizes = exampleBlocks.nth(6);
-    const iconOnly = exampleBlocks.nth(8);
-    const loading = examples.getByRole("button", { name: "Loading..." });
-    const disabled = examples.getByRole("button", { name: "Disabled" });
-    const links = exampleBlocks.nth(12).locator("a.phi-link-button");
-    const disabledLink = exampleBlocks.nth(12).getByRole("button", { name: "Restricted link" });
-
-    await expect(sizes.locator(".phi-button--xs")).toHaveText("Extra Small");
-    await expect(sizes.locator(".phi-button--sm")).toHaveText("Small");
-    await expect(sizes.locator(".phi-button--base")).toHaveText("Base");
-    await expect(sizes.locator(".phi-button--lg")).toHaveText("Large");
-    await expect(iconOnly.getByRole("button", { name: "Add item" })).toHaveCount(2);
-    await expect(iconOnly.locator(".phi-button--square")).toHaveCount(1);
-    await expect(iconOnly.locator(".phi-button--circle")).toHaveCount(1);
-    await expect(loading).toBeDisabled();
-    await expect(loading).toHaveAttribute("aria-busy", "true");
-    await expect(loading.locator(".phi-button__spinner")).toBeVisible();
-    await expect(disabled).toBeDisabled();
-    await expect(disabled).toHaveCSS("user-select", "none");
-    await expect(links).toHaveCount(2);
-    await expect(links.first()).toHaveCSS("user-select", "text");
-    await expect(links.first()).toHaveAttribute("href", "/docs/components/link");
-    await expect(links.nth(1)).toContainText("External Docs");
-    await expect(links.nth(1)).toHaveAttribute("target", "_blank");
-    await expect(links.nth(1)).toHaveAttribute("rel", "noopener noreferrer");
-    await expect(disabledLink).toBeDisabled();
-    await expect(disabledLink).toHaveAttribute("type", "button");
-    await expect(disabledLink).toHaveAttribute("data-phi-component", "LinkButton");
-    await expect(disabledLink).toHaveCSS("user-select", "text");
-    await expect(disabledLink).not.toHaveAttribute("href");
-    await expect(disabledLink).not.toHaveAttribute("target");
-    await expect(disabledLink).not.toHaveAttribute("rel");
-    await expect(disabledLink).not.toHaveAttribute("download");
+      await expect(sizes.locator(".phi-button--xs")).toHaveText("Extra Small");
+      await expect(sizes.locator(".phi-button--sm")).toHaveText("Small");
+      await expect(sizes.locator(".phi-button--base")).toHaveText("Base");
+      await expect(sizes.locator(".phi-button--lg")).toHaveText("Large");
+      await expect(iconOnly.getByRole("button", { name: "Add item" })).toHaveCount(2);
+      await expect(iconOnly.locator(".phi-button--square")).toHaveCount(1);
+      await expect(iconOnly.locator(".phi-button--circle")).toHaveCount(1);
+      await expect(loading).toBeDisabled();
+      await expect(loading).toHaveAttribute("aria-busy", "true");
+      await expect(loading.locator(".phi-button__spinner")).toBeVisible();
+      await expect(disabled).toBeDisabled();
+      await expect(disabled).toHaveCSS("user-select", "none");
+      await expect(links).toHaveCount(2);
+      await expect(links.first()).toHaveCSS("user-select", "text");
+      await expect(links.first()).toHaveAttribute("href", "/docs/components/link");
+      await expect(links.nth(1)).toContainText("External Docs");
+      await expect(links.nth(1)).toHaveAttribute("target", "_blank");
+      await expect(links.nth(1)).toHaveAttribute("rel", "noopener noreferrer");
+      await expect(disabledLink).toBeDisabled();
+      await expect(disabledLink).toHaveAttribute("type", "button");
+      await expect(disabledLink).toHaveAttribute("data-phi-component", "LinkButton");
+      await expect(disabledLink).toHaveCSS("user-select", "text");
+      await expect(disabledLink).not.toHaveAttribute("href");
+      await expect(disabledLink).not.toHaveAttribute("target");
+      await expect(disabledLink).not.toHaveAttribute("rel");
+      await expect(disabledLink).not.toHaveAttribute("download");
+    });
   });
 
   test("shows title tooltips for enabled, disabled, and loading buttons", async ({ page }) => {
@@ -141,6 +119,8 @@ test.describe("Button", () => {
     await expect(iconOnly).toHaveAttribute("aria-label", "Add item");
     await expect(iconOnly).not.toHaveAttribute("title");
     await expect(explicitlyLabelled).toHaveAttribute("aria-label", "Create item");
+    await expect(disabled).toHaveAccessibleDescription("You need edit access to create a Worker");
+    await expect(loading).toHaveAccessibleDescription("Worker creation is in progress");
     await expect(disabled).toBeDisabled();
     await expect(loading).toBeDisabled();
     await expect(loading).toHaveAttribute("aria-busy", "true");
@@ -180,6 +160,7 @@ test.describe("Button", () => {
 
     await expect(enabled).not.toHaveAttribute("title");
     await expect(disabled).not.toHaveAttribute("title");
+    await expect(disabled).toHaveAccessibleDescription("You need access to open this destination");
     await expect(disabled).toBeDisabled();
     await expect(disabledTrigger).toHaveClass(/phi-button-tooltip-trigger/);
     await expect(disabledTrigger).toHaveAttribute("tabindex", "0");

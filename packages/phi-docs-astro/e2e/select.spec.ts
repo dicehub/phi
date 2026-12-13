@@ -32,11 +32,9 @@ const leftDelta = async (source: ReturnType<Page["locator"]>, target: ReturnType
 };
 
 test.describe("Select", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/docs/components/select");
-  });
 
   test("uses control and base surfaces while open in both modes", async ({ page }) => {
+    await page.goto("/docs/components/select");
     for (const mode of ["light", "dark"]) {
       await page.locator("html").evaluate((element, mode) => element.setAttribute("data-mode", mode), mode);
       const trigger = page.locator("#preview .phi-select-trigger");

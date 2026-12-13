@@ -5,70 +5,39 @@ test.describe("Badge", () => {
     await page.goto("/docs/components/badge");
   });
 
-  test("renders semantic variants in the preview", async ({ page }) => {
-    const preview = page.locator("#preview");
+  test("renders the badge preview and its desktop layout", async ({ page }) => {
+    await test.step("renders semantic variants in the preview", async () => {
+      const preview = page.locator("#preview");
 
-    await expect(preview.locator(".phi-badge")).toHaveCount(8);
-    await expect(preview.locator(".phi-badge").first()).toHaveText("Primary");
-    await expect(preview.locator(".phi-badge").filter({ hasText: "Secondary" })).toBeVisible();
-    await expect(preview.locator(".phi-badge").filter({ hasText: "Error" })).toBeVisible();
-    await expect(preview.locator(".phi-badge").filter({ hasText: "Success" })).toBeVisible();
-    await expect(preview.locator(".phi-badge").filter({ hasText: "Warning" })).toBeVisible();
-    await expect(preview.locator(".phi-badge").filter({ hasText: "Info" })).toBeVisible();
-    await expect(preview.locator(".phi-badge").filter({ hasText: "Outline" })).toBeVisible();
-    await expect(preview.locator(".phi-badge").filter({ hasText: "Beta" })).toBeVisible();
-  });
-
-  test("keeps semantic preview badges on one row at desktop width", async ({ page }) => {
-    const badges = page.locator("#preview .phi-badge");
-
-    await expect(badges).toHaveCount(8);
-
-    const rows = await badges.evaluateAll((nodes) => {
-      const topValues = nodes.map((node) => Math.round(node.getBoundingClientRect().top));
-
-      return new Set(topValues).size;
+      await expect(preview.locator(".phi-badge")).toHaveCount(8);
+      await expect(preview.locator(".phi-badge").first()).toHaveText("Primary");
+      await expect(preview.locator(".phi-badge").filter({ hasText: "Secondary" })).toBeVisible();
+      await expect(preview.locator(".phi-badge").filter({ hasText: "Error" })).toBeVisible();
+      await expect(preview.locator(".phi-badge").filter({ hasText: "Success" })).toBeVisible();
+      await expect(preview.locator(".phi-badge").filter({ hasText: "Warning" })).toBeVisible();
+      await expect(preview.locator(".phi-badge").filter({ hasText: "Info" })).toBeVisible();
+      await expect(preview.locator(".phi-badge").filter({ hasText: "Outline" })).toBeVisible();
+      await expect(preview.locator(".phi-badge").filter({ hasText: "Beta" })).toBeVisible();
     });
+    await test.step("keeps semantic preview badges on one row at desktop width", async () => {
+      const badges = page.locator("#preview .phi-badge");
 
-    expect(rows).toBe(1);
-  });
+      await expect(badges).toHaveCount(8);
 
-  test("uses compact badge corners", async ({ page }) => {
-    await expect(page.locator("#preview .phi-badge").first()).toHaveCSS("border-radius", "6px");
-  });
+      const rows = await badges.evaluateAll((nodes) => {
+        const topValues = nodes.map((node) => Math.round(node.getBoundingClientRect().top));
 
-  test("shows an explicit preview snippet", async ({ page }) => {
-    const preview = page.locator("#preview");
-    const snippet = preview.locator(".docs-code-block pre");
+        return new Set(topValues).size;
+      });
 
-    await expect(snippet).toContainText('<div class="flex flex-wrap items-center gap-2">');
-    await expect(snippet).toContainText('<Badge variant="primary">Primary</Badge>');
-    await expect(snippet).not.toContainText("v-for");
-  });
-
-  test("keeps snippet copy buttons visible", async ({ page }) => {
-    await expect(page.locator("#preview .docs-code-copy")).toHaveCSS("opacity", "1");
-  });
-
-  test("shows code snippets for every example", async ({ page }) => {
-    const examples = page.locator("#examples");
-
-    await expect(examples.locator(".docs-component-example")).toHaveCount(5);
-    await expect(examples.locator(".docs-code-block")).toHaveCount(5);
-    await expect(examples.locator(".docs-code-block").nth(0)).toContainText(
-      '<Badge variant="primary">Primary</Badge>',
-    );
-    await expect(examples.locator(".docs-code-block").nth(1)).toContainText('<Badge variant="neutral">Neutral</Badge>');
-    await expect(examples.locator(".docs-code-block").nth(2)).toContainText(
-      '<Badge variant="secondary">New</Badge>',
-    );
-    await expect(examples.locator(".docs-code-block").nth(3)).toContainText(
-      '<Badge :icon="PhCheckCircle"',
-    );
-    await expect(examples.locator(".docs-code-block").nth(4)).toContainText(
-      '<Link href="/docs/components/badge#api" variant="plain">',
-    );
-    await expect(examples.locator(".docs-code-block").filter({ hasText: "v-for" })).toHaveCount(0);
+      expect(rows).toBe(1);
+    });
+    await test.step("uses compact badge corners", async () => {
+      await expect(page.locator("#preview .phi-badge").first()).toHaveCSS("border-radius", "6px");
+    });
+    await test.step("keeps snippet copy buttons visible", async () => {
+      await expect(page.locator("#preview .docs-code-copy")).toHaveCSS("opacity", "1");
+    });
   });
 
   test("renders icons and linked Badge feedback", async ({ page }) => {

@@ -101,54 +101,56 @@ for (const kind of ["radio", "checkbox"] as const) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   });
 
-  test(`${kind} card dividers ignore a hidden composable legend`, async ({ page }) => {
+  test(`${kind} card groups keep hidden and custom legends outside the items`, async ({ page }) => {
     await page.goto(`/docs/components/${kind}`);
-    const demo = example(page, "visually-hidden-legend");
-    const items = demo.locator(itemSelector);
-    await expect(demo.locator("legend")).toHaveClass(/phi-sr-only/);
-    await expect(demo.locator("fieldset > legend")).toHaveCount(1);
-    await expect(demo.locator(`.phi-${kind}-group__items legend`)).toHaveCount(0);
-    await expect(items.first()).toHaveCSS("border-right-width", "1px");
-    await expect(items.nth(1)).toHaveCSS("border-right-width", "0px");
-    await expect(items.first()).toHaveCSS("border-bottom-width", kind === "radio" ? "0px" : "1px");
-    await expect(items.last()).toHaveCSS("border-right-width", "0px");
-    await expect(items.last()).toHaveCSS("border-bottom-width", "0px");
-    const first = await bounds(items.first());
-    expect((await bounds(items.nth(1))).y).toBe(first.y);
-    expect((await bounds(items.nth(1))).x).toBeCloseTo(first.x + first.width, 1);
-  });
 
-  test(`${kind} custom legends stay outside cards and default items keep focus space`, async ({ page }) => {
-    await page.goto(`/docs/components/${kind}`);
-    const demo = example(page, "custom-legend-styling");
-    const group = demo.locator(`.phi-${kind}-group--card`);
-    const defaultGroup = demo.locator(`.phi-${kind}-group--default`);
-    const defaultLegendBox = await bounds(defaultGroup.locator("legend"));
-    expect((await bounds(defaultGroup.locator(`.phi-${kind}-group__items`))).y - defaultLegendBox.y - defaultLegendBox.height)
-      .toBeCloseTo(8, 1);
-    const legend = group.locator("legend");
-    const container = group.locator(`.phi-${kind}-group__items`);
-    const item = group.locator(`.phi-${kind}-item[data-appearance="default"]`);
-    const input = item.getByRole(kind);
-    await expect(legend).toHaveCount(1);
-    await expect(container.locator("legend")).toHaveCount(0);
-    const legendBox = await bounds(legend);
-    expect((await bounds(container)).y - legendBox.y - legendBox.height).toBeCloseTo(8, 1);
-    await expect(item).toHaveCSS("padding", "12px");
-    await input.focus();
-    const control = item.locator(`.phi-${kind}__control`);
-    await expect(input).toBeFocused();
-    await expect(control).not.toHaveCSS("box-shadow", "none");
-    // Read both rectangles in one frame; focusing can scroll the page between tool calls.
-    const clearance = await container.evaluate((element, kind) => {
-      const control = element.querySelector(`.phi-${kind}-item[data-appearance="default"] .phi-${kind}__control`)!;
-      const outer = element.getBoundingClientRect();
-      const inner = control.getBoundingClientRect();
-      return [inner.left - outer.left, inner.top - outer.top, outer.right - inner.right, outer.bottom - inner.bottom];
-    }, kind);
-    for (const gap of clearance) expect(gap).toBeGreaterThanOrEqual(4);
-    await page.keyboard.press("Space");
-    await expect(input).toBeChecked();
+    await test.step("card dividers ignore a hidden composable legend", async () => {
+      const demo = example(page, "visually-hidden-legend");
+      const items = demo.locator(itemSelector);
+      await expect(demo.locator("legend")).toHaveClass(/phi-sr-only/);
+      await expect(demo.locator("fieldset > legend")).toHaveCount(1);
+      await expect(demo.locator(`.phi-${kind}-group__items legend`)).toHaveCount(0);
+      await expect(items.first()).toHaveCSS("border-right-width", "1px");
+      await expect(items.nth(1)).toHaveCSS("border-right-width", "0px");
+      await expect(items.first()).toHaveCSS("border-bottom-width", kind === "radio" ? "0px" : "1px");
+      await expect(items.last()).toHaveCSS("border-right-width", "0px");
+      await expect(items.last()).toHaveCSS("border-bottom-width", "0px");
+      const first = await bounds(items.first());
+      expect((await bounds(items.nth(1))).y).toBe(first.y);
+      expect((await bounds(items.nth(1))).x).toBeCloseTo(first.x + first.width, 1);
+    });
+
+    await test.step("custom legends stay outside cards and default items keep focus space", async () => {
+      const demo = example(page, "custom-legend-styling");
+      const group = demo.locator(`.phi-${kind}-group--card`);
+      const defaultGroup = demo.locator(`.phi-${kind}-group--default`);
+      const defaultLegendBox = await bounds(defaultGroup.locator("legend"));
+      expect((await bounds(defaultGroup.locator(`.phi-${kind}-group__items`))).y - defaultLegendBox.y - defaultLegendBox.height)
+        .toBeCloseTo(8, 1);
+      const legend = group.locator("legend");
+      const container = group.locator(`.phi-${kind}-group__items`);
+      const item = group.locator(`.phi-${kind}-item[data-appearance="default"]`);
+      const input = item.getByRole(kind);
+      await expect(legend).toHaveCount(1);
+      await expect(container.locator("legend")).toHaveCount(0);
+      const legendBox = await bounds(legend);
+      expect((await bounds(container)).y - legendBox.y - legendBox.height).toBeCloseTo(8, 1);
+      await expect(item).toHaveCSS("padding", "12px");
+      await input.focus();
+      const control = item.locator(`.phi-${kind}__control`);
+      await expect(input).toBeFocused();
+      await expect(control).not.toHaveCSS("box-shadow", "none");
+      // Read both rectangles in one frame; focusing can scroll the page between tool calls.
+      const clearance = await container.evaluate((element, kind) => {
+        const control = element.querySelector(`.phi-${kind}-item[data-appearance="default"] .phi-${kind}__control`)!;
+        const outer = element.getBoundingClientRect();
+        const inner = control.getBoundingClientRect();
+        return [inner.left - outer.left, inner.top - outer.top, outer.right - inner.right, outer.bottom - inner.bottom];
+      }, kind);
+      for (const gap of clearance) expect(gap).toBeGreaterThanOrEqual(4);
+      await page.keyboard.press("Space");
+      await expect(input).toBeChecked();
+    });
   });
 }
 

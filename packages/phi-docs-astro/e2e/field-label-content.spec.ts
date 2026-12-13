@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 for (const dir of ["ltr", "rtl"] as const) {
-  test(`control-first Field limits the label hit area and puts feedback below it in ${dir}`, async ({ page }) => {
+  test(`control-first Field limits the label hit area and puts feedback below it in ${dir}`, { tag: "@smoke" }, async ({ page }) => {
     await page.goto("/docs/components/field");
     const field = page.locator(".phi-field--control-first");
     const checkbox = field.getByRole("checkbox", { name: "Accept the terms" });
@@ -39,40 +39,60 @@ for (const dir of ["ltr", "rtl"] as const) {
   });
 }
 
-for (const name of ["Field", "Input", "InputArea", "TagInput"]) {
-  test(`${name} updates empty labels, optional indicators, and tooltips`, async ({ page }) => {
-    const errors: string[] = [];
-    page.on("console", (message) => { if (message.type() === "warning") errors.push(message.text()); });
-    await page.goto("/docs/components/field");
-    const demo = page.locator("[data-field-label-content]");
+test("updates labels, optional indicators and tooltips across all field controls", async ({ page }) => {
+  const warnings: string[] = [];
+  page.on("console", (message) => { if (message.type() === "warning") warnings.push(message.text()); });
+  await page.goto("/docs/components/field");
+  const demo = page.locator("[data-field-label-content]");
+  const controls = ["Field", "Input", "InputArea", "TagInput"].map(name => {
     const control = demo.locator(`[data-label-case="${name}"]`);
-    await expect(control.getByRole("textbox", { name: `${name} control`, exact: true })).toBeVisible();
-    await expect(control.locator("label")).toHaveCount(0);
-    await expect(control).toContainText(`${name} help`);
-    for (let i = 0; i < 2; i++) {
-      await demo.getByLabel("Show label text", { exact: true }).check();
-      await expect(control.locator("label")).toHaveText(`${name} label`);
-      await expect(control.getByRole("textbox")).toHaveAccessibleName(name === "Field" ? "Field control" : `${name} label`);
-      await demo.getByLabel("Show label text", { exact: true }).uncheck();
-      await expect(control.locator("label")).toHaveCount(0);
-      await expect(control.getByRole("textbox")).toHaveAccessibleName(`${name} control`);
-    }
-    await demo.getByLabel("Show optional indicator").check();
-    await expect(control.locator("label")).toContainText("(optional)");
-    await expect(control.getByRole("textbox")).toHaveAccessibleName(`${name} control`);
-    await demo.getByLabel("Show optional indicator").uncheck();
-    await expect(control.locator("label")).toHaveCount(0);
-    await demo.getByLabel("Show label tooltip").check();
-    await expect(control.locator("label [data-tooltip]")).toBeVisible();
-    await expect(control.getByRole("textbox")).toHaveAccessibleName(`${name} control`);
-    if (name === "Field") {
-      await demo.getByLabel("Hide Field label").check();
-      await expect(control.locator("label")).toHaveCount(0);
-      await expect(control.getByRole("textbox")).toHaveAccessibleName("Field control");
-    }
-    expect(errors.filter((message) => message.includes("invoked outside of the render function"))).toEqual([]);
+    return { name, control, label: control.locator("label"), textbox: control.getByRole("textbox") };
   });
-}
+
+  await test.step("empty text slots do not expose unused fallback labels", async () => {
+    const empty = demo.locator("[data-empty-text-labels]");
+    await expect(empty.getByRole("textbox")).toHaveCount(4);
+    await expect(empty.locator("label")).toHaveCount(0);
+    for (const { name, control, label } of controls) {
+      await expect(empty.getByRole("textbox", { name: `Empty ${name} slot`, exact: true })).toBeVisible();
+      await expect(control.getByRole("textbox", { name: `${name} control`, exact: true })).toBeVisible();
+      await expect(label).toHaveCount(0);
+      await expect(control).toContainText(`${name} help`);
+    }
+  });
+
+  const showLabel = demo.getByLabel("Show label text", { exact: true });
+  for (let i = 0; i < 2; i++) {
+    await showLabel.check();
+    for (const { name, label, textbox } of controls) {
+      await expect(label).toHaveText(`${name} label`);
+      await expect(textbox).toHaveAccessibleName(name === "Field" ? "Field control" : `${name} label`);
+    }
+    await showLabel.uncheck();
+    for (const { name, label, textbox } of controls) {
+      await expect(label).toHaveCount(0);
+      await expect(textbox).toHaveAccessibleName(`${name} control`);
+    }
+  }
+
+  await demo.getByLabel("Show optional indicator").check();
+  for (const { name, label, textbox } of controls) {
+    await expect(label).toContainText("(optional)");
+    await expect(textbox).toHaveAccessibleName(`${name} control`);
+  }
+  await demo.getByLabel("Show optional indicator").uncheck();
+  for (const { label } of controls) await expect(label).toHaveCount(0);
+  await demo.getByLabel("Show label tooltip").check();
+  for (const { name, label, textbox } of controls) {
+    await expect(label.locator("[data-tooltip]")).toBeVisible();
+    await expect(textbox).toHaveAccessibleName(`${name} control`);
+  }
+  await demo.getByLabel("Hide Field label").check();
+  const field = demo.locator('[data-label-case="Field"]');
+  await expect(field.locator("label")).toHaveCount(0);
+  await expect(field.getByRole("textbox")).toHaveAccessibleName("Field control");
+  expect(warnings.filter((message) => message.includes("invoked outside of the render function"))).toEqual([]);
+});
 
 for (const name of ["Input", "InputArea"]) {
   test(`${name} preserves the control and draft when conditional labels change`, async ({ page }) => {
@@ -92,13 +112,3 @@ for (const name of ["Input", "InputArea"]) {
     }
   });
 }
-
-test("empty text slots do not expose unused fallback labels", async ({ page }) => {
-  await page.goto("/docs/components/field");
-  const demo = page.locator("[data-empty-text-labels]");
-  await expect(demo.getByRole("textbox")).toHaveCount(4);
-  await expect(demo.locator("label")).toHaveCount(0);
-  for (const name of ["Field", "Input", "InputArea", "TagInput"]) {
-    await expect(demo.getByRole("textbox", { name: `Empty ${name} slot`, exact: true })).toBeVisible();
-  }
-});

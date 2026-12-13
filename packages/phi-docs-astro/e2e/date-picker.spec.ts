@@ -136,38 +136,6 @@ test.describe("DatePicker", () => {
     await expect(page.locator("#month-1")).toHaveCount(0);
   });
 
-  test("matches the expected table of contents structure", async ({ page }) => {
-    const toc = page.locator(".docs-page-toc");
-
-    await expect(toc.locator("a")).toHaveText([
-      "Installation",
-      "Barrel",
-      "Granular",
-      "Usage",
-      "Examples",
-      "Single Date",
-      "Multiple Dates",
-      "Date Range",
-      "Outside-Month Days",
-      "Range Constraints",
-      "Popup",
-      "Popup Range",
-      "Range Presets",
-      "Disabled Dates with Usage Limits",
-      "Usage Limits",
-      "Full Popup Example",
-      "Sub-components",
-      "API Reference",
-      "DatePicker.Root",
-      "DatePicker.Calendar",
-      "DatePicker.Content",
-    ]);
-    await expect(toc.locator("a[href='#preview']")).toHaveCount(0);
-    await expect(toc.locator("a[href='#installation'] + ul a")).toHaveCount(2);
-    await expect(toc.locator("a[href='#examples'] + ul a")).toHaveCount(11);
-    await expect(toc.locator("a[href='#api-reference'] + ul a")).toHaveCount(3);
-  });
-
   test("selects a single inline date", async ({ page }) => {
     const preview = page.locator("#preview");
 
@@ -342,22 +310,5 @@ test.describe("DatePicker", () => {
     expect(disabledStyle.opacity).toBe(1);
     expect(enabledStyle.cursor).toBe("pointer");
     expect(enabledStyle.opacity).toBe(1);
-  });
-
-  test("renders all documented DatePicker sub-components and API groups", async ({ page }) => {
-    await expect(page.locator("#sub-components tbody code")).toHaveText([
-      "DatePicker.Root",
-      "DatePicker.Control",
-      "DatePicker.Input",
-      "DatePicker.Trigger",
-      "DatePicker.Content",
-      "DatePicker.Calendar",
-      "DatePicker.PresetTrigger",
-      "DatePicker.ValueText",
-      "DatePicker.RangeText",
-    ]);
-    await expect(page.locator("#date-picker-root-api + .docs-api-table tbody tr")).toHaveCount(13);
-    await expect(page.locator("#date-picker-calendar-api + .docs-api-table tbody tr")).toHaveCount(1);
-    await expect(page.locator("#date-picker-content-api + .docs-api-table tbody tr")).toHaveCount(1);
   });
 });

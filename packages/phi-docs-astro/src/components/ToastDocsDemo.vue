@@ -114,19 +114,22 @@ const showCustomContentToast = () => {
   });
 };
 
-const showActionsToast = () => {
+const actionExamples = [
+  { variant: "default", title: "Need help?", description: "Get assistance with your deployment.", secondary: "Support", primary: "Ask AI" },
+  { variant: "success", title: "Changes saved", description: "Your changes are live.", secondary: "Undo", primary: "View site" },
+  { variant: "error", title: "Deployment failed", description: "The server did not respond.", secondary: "View logs", primary: "Retry" },
+  { variant: "warning", title: "Usage limit near", description: "You used 90% of your quota.", secondary: "View usage", primary: "Upgrade" },
+  { variant: "info", title: "Update available", description: "A new version is ready.", secondary: "Release notes", primary: "Update" },
+] as const;
+
+const showActionsToast = ({ title, description, variant, secondary, primary }: (typeof actionExamples)[number]) => {
   toastManager.add({
-    title: "Need help?",
-    description: "Get assistance with your deployment.",
+    title,
+    description,
+    variant,
     actions: [
-      {
-        children: "Support",
-        variant: "secondary",
-      },
-      {
-        children: "Ask AI",
-        variant: "primary",
-      },
+      { children: secondary, closeOnClick: true },
+      { children: primary, variant: "primary", size: variant === "info" ? "base" : "sm", closeOnClick: true },
     ],
   });
 };
@@ -174,7 +177,8 @@ const showUpdateToast = () => {
   }, 1200);
 };
 
-const clickHandlers: Record<ToastDocsDemoVariant, () => void> = {
+type SimpleVariant = Exclude<ToastDocsDemoVariant, "actions">;
+const clickHandlers: Record<SimpleVariant, () => void> = {
   preview: showPreviewToast,
   "title-only": showTitleOnlyToast,
   "description-only": showDescriptionOnlyToast,
@@ -184,12 +188,11 @@ const clickHandlers: Record<ToastDocsDemoVariant, () => void> = {
   warning: showWarningToast,
   info: showInfoToast,
   "custom-content": showCustomContentToast,
-  actions: showActionsToast,
   promise: showPromiseToast,
   update: showUpdateToast,
 };
 
-const buttonLabels: Record<ToastDocsDemoVariant, string> = {
+const buttonLabels: Record<SimpleVariant, string> = {
   preview: "Show toast",
   "title-only": "Title only",
   "description-only": "Description only",
@@ -199,7 +202,6 @@ const buttonLabels: Record<ToastDocsDemoVariant, string> = {
   warning: "Show warning toast",
   info: "Show info toast",
   "custom-content": "Show custom content",
-  actions: "Show with actions",
   promise: "Deploy with promise",
   update: "Save with update",
 };
@@ -207,13 +209,25 @@ const buttonLabels: Record<ToastDocsDemoVariant, string> = {
 
 <template>
   <Toasty :toast-manager="toastManager">
-    <Button :variant="props.variant === 'success' ? 'primary' : 'secondary'" @click="clickHandlers[props.variant]">
+    <div v-if="props.variant === 'actions'" class="toast-demo-actions">
+      <Button v-for="example in actionExamples" :key="example.variant" @click="showActionsToast(example)">
+        {{ example.variant === "default" ? "Show with actions" : `Show ${example.variant} with actions` }}
+      </Button>
+    </div>
+    <Button v-else :variant="props.variant === 'success' ? 'primary' : 'secondary'" @click="clickHandlers[props.variant]">
       {{ buttonLabels[props.variant] }}
     </Button>
   </Toasty>
 </template>
 
 <style>
+.toast-demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
 .toast-demo-custom-content {
   display: flex;
   min-width: 0;

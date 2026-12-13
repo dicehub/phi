@@ -307,7 +307,7 @@ export const subComponents = [
   { component: "Dialog", description: "Main modal surface that renders backdrop, positioner, and content." },
   { component: "Dialog.Root", description: "Controls open state, modal behavior, role, and dismissal behavior." },
   { component: "Dialog.Trigger", description: "As-child trigger that opens the dialog." },
-  { component: "Dialog.Title", description: "Accessible label for the dialog content." },
+  { component: "Dialog.Title", description: "Accessible label for the dialog. Long titles use text-wrap: pretty to reduce isolated words on the last line." },
   { component: "Dialog.Description", description: "Accessible supporting description." },
   { component: "Dialog.Close", description: "Close trigger. Use as-child to render a Phi Button." },
 ];
@@ -329,6 +329,8 @@ export const apiGroups = [
       { name: "disablePointerDismissal", type: "boolean", defaultValue: "false", description: "Prevents closing when the backdrop or outside area is clicked." },
       { name: "open", type: "boolean", defaultValue: "-", description: "Controlled open state forwarded to Ark UI." },
       { name: "closeOnEscape", type: "boolean", defaultValue: "true", description: "Whether Escape closes the dialog." },
+      { name: "initialFocusEl", type: "() => HTMLElement | null", defaultValue: "-", description: "Returns the element to focus when the dialog opens." },
+      { name: "finalFocusEl", type: "() => HTMLElement | null", defaultValue: "-", description: "Returns the element to focus when the dialog closes." },
     ],
   },
   {
