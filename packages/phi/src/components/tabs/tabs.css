@@ -27,14 +27,14 @@
   --phi-tabs-overflow-surface: var(--phi-tint, #f4f6f9);
   width: max-content;
   max-width: 100%;
-  height: 2rem;
-  border-radius: 0.375rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
   box-shadow: 0 0 0 1px var(--phi-hairline, rgba(16, 24, 40, 0.08));
 }
 
 .phi-tabs--segmented.phi-tabs--sm {
-  height: 1.375rem;
-  border-radius: 0.25rem;
+  height: 1.625rem;
+  border-radius: 0.375rem;
 }
 
 .phi-tabs__background {
@@ -64,12 +64,23 @@
 }
 
 .phi-tabs__list--segmented {
-  height: 100%;
+  /* Keep the same indicator origin and room for its shadow as overflow changes. */
+  top: -0.25rem;
+  box-sizing: border-box;
+  height: calc(100% + 0.5rem);
+  margin-inline: -0.125rem;
+  padding: 0.25rem 0.125rem;
   border-radius: inherit;
 }
 
 .phi-tabs__list--segmented:not([data-overflowing]) {
   overflow: visible;
+  pointer-events: none;
+}
+
+.phi-tabs__tab--segmented {
+  border-radius: inherit;
+  pointer-events: auto;
 }
 
 .phi-tabs__list::-webkit-scrollbar {
@@ -123,12 +134,10 @@
 }
 
 .phi-tabs__tab--segmented.phi-tabs__tab--base {
-  border-radius: 0.375rem;
   padding-inline: 0.625rem;
 }
 
 .phi-tabs__tab--segmented.phi-tabs__tab--sm {
-  border-radius: 0.25rem;
   padding-inline: 0.5rem;
 }
 
@@ -314,12 +323,6 @@
 }
 
 .phi-tabs__list--segmented[data-overflowing] {
-  /* Extend the scroll viewport beyond the track to keep the indicator shadow visible. */
-  top: -0.25rem;
-  box-sizing: border-box;
-  height: calc(100% + 0.5rem);
-  margin-inline: -0.125rem;
-  padding: 0.25rem 0.125rem;
   mask-image:
     linear-gradient(
       var(--phi-tabs-start-fade),

@@ -110,17 +110,12 @@ for (const [label, blocks] of Object.entries(invalidFixtures)) {
   });
 }
 
-test("rejects duplicate block names across directories", () => {
-  // Duplicate names are structurally impossible: the directory slug must equal
-  // the kebab-case form of the block name, so equal names share one directory.
-  // discoverBlockTemplates keeps an explicit duplicate guard as defense in
-  // depth; the slug rule is covered by the "slug mismatch" case above.
+test("rejects block names that would match the same case-insensitive CLI input", () => {
   const packageRoot = createFixture({
     "page-header": { manifest: validManifest, files: { "PageHeader.vue": "" } },
+    "pageheader": { manifest: { ...validManifest, name: "Pageheader" }, files: { "PageHeader.vue": "" } },
   });
-  const first = discoverBlockTemplates({ packageRoot, componentNames });
-  assert.equal(first.length, 1);
-  assert.equal(first[0].name, "PageHeader");
+  assert.throws(() => discoverBlockTemplates({ packageRoot, componentNames }), /duplicate block name/);
 });
 
 test("rejects symlinks inside templates", () => {

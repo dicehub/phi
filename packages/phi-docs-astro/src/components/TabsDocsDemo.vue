@@ -39,6 +39,7 @@ const overflowTabs: TabsItem[] = [
 ];
 
 const activeTab = ref("tab1");
+const loading = ref(false);
 const rtl = ref(false);
 </script>
 
@@ -70,7 +71,8 @@ const rtl = ref(false);
     </div>
 
     <div v-else-if="variant === 'controlled'" class="tabs-demo__stack">
-      <Tabs v-model:value="activeTab" :tabs="tabs" aria-label="Controlled sections" />
+      <label><input v-model="loading" type="checkbox" /> Simulate loading</label>
+      <Tabs v-model:value="activeTab" :tabs="loading ? [] : tabs" aria-label="Controlled sections" />
       <p class="tabs-demo__status">Active tab: <code>{{ activeTab }}</code></p>
     </div>
 

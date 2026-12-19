@@ -291,6 +291,12 @@ async function validateInstalledCli(consumerRoot, installedPackageRoot) {
   const help = runInstalledCli(["help"]);
   ensure(help.includes("phi add <BlockName>"), "Installed CLI help is incomplete.");
 
+  const pageHeader = runInstalledCli(["add", "pageheader"]);
+  ensure(!existsSync(resolve(cliProject, "phi.json")), "Installing a block unexpectedly created phi.json.");
+  ensure(
+    pageHeader.includes('import PageHeader from "./components/phi/page-header/PageHeader.vue";'),
+    "Installed CLI did not report the default PageHeader import.",
+  );
   runInstalledCli(["init", "--blocks-dir", "src/components/phi"]);
   ensure(
     readFileSync(resolve(cliProject, "phi.json"), "utf8") ===
@@ -308,7 +314,6 @@ async function validateInstalledCli(consumerRoot, installedPackageRoot) {
     `Installed CLI returned an unexpected block list: ${blocks.join(", ")}`,
   );
 
-  runInstalledCli(["add", "PageHeader"]);
   runInstalledCli(["add", "ResourceListPage"]);
 
   const pageHeaderPath = resolve(cliProject, "src", "components", "phi", "page-header", "PageHeader.vue");

@@ -11,7 +11,7 @@ export const tabsApiSections = [
       { name: "onValueChange", type: "(value: string) => void", defaultValue: "-", description: "Selection callback. Vue consumers can also use `@value-change`." },
       { name: "activateOnFocus", type: "boolean", defaultValue: "false", description: "When `true`, arrow-key focus also activates the focused tab." },
       { name: "variant", type: '"segmented" | "underline"', defaultValue: '"segmented"', description: "Visual variant." },
-      { name: "size", type: '"base" | "sm"', defaultValue: '"base"', description: "At the default font size, segmented tabs are 32px or 22px high. Underline tabs are 30px or 26px high." },
+      { name: "size", type: '"base" | "sm"', defaultValue: '"base"', description: "Segmented tabs match Button heights (36px or 26px at the default font size). Underline tabs are 30px or 26px high." },
       { name: "aria-label", type: "string", defaultValue: "-", description: "Accessible name for the tab list when there is no visible label." },
       { name: "aria-labelledby", type: "string", defaultValue: "-", description: "ID of the visible element that names the tab list." },
       { name: "labels", type: "TabsLabels", defaultValue: "English labels", description: "Overrides accessible labels for the overflow scroll buttons." },

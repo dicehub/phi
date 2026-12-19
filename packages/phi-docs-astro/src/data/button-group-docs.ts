@@ -54,6 +54,32 @@ import { ButtonGroup } from "@dicehub/phi/components/button-group";
   </ButtonGroup>
 </template>`;
 
+const disabledSplitCode = `<script setup>
+import { Button } from "@dicehub/phi/components/button";
+import { ButtonGroup } from "@dicehub/phi/components/button-group";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@dicehub/phi/components/dropdown";
+import { PhCaretDown } from "@phosphor-icons/vue";
+</script>
+
+<template>
+  <ButtonGroup aria-label="Deploy">
+    <Button disabled variant="primary">Deploy</Button>
+    <DropdownMenu>
+      <DropdownMenuTrigger>
+        <Button disabled :icon="PhCaretDown" aria-label="More deploy options" shape="square" variant="primary" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem disabled value="staging">Deploy to staging</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  </ButtonGroup>
+</template>`;
+
 const disabledTooltipCode = `<script setup>
 import { Button } from "@dicehub/phi/components/button";
 import { ButtonGroup } from "@dicehub/phi/components/button-group";
@@ -115,6 +141,13 @@ export const buttonGroupExamples = [
     code: mixedControlsCode,
   },
   {
+    id: "disabled-split-button",
+    title: "Disabled Split Button",
+    variant: "disabled-split",
+    description: "When all actions are unavailable, disable both the main button and the menu trigger. Keep the trigger enabled if users can still choose an alternate action.",
+    code: disabledSplitCode,
+  },
+  {
     id: "disabled-with-tooltip",
     title: "Disabled Control with Tooltip",
     variant: "disabled-tooltip",
@@ -132,7 +165,7 @@ export const buttonGroupExamples = [
     id: "right-to-left",
     title: "Right to Left",
     variant: "rtl",
-    description: "Corners and the one-pixel overlap use logical properties, so the group mirrors under dir=\"rtl\".",
+    description: "The group mirrors the corners and the one-pixel overlap under dir=\"rtl\".",
     code: rtlCode,
   },
 ] as const;

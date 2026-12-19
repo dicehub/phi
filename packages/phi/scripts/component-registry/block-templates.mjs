@@ -114,8 +114,9 @@ export const discoverBlockTemplates = ({ packageRoot, componentNames }) => {
     if (!existsSync(manifestPath)) fail(slug, "missing block.json");
 
     const manifest = readManifest(manifestPath, slug);
-    if (seenNames.has(manifest.name)) fail(slug, `duplicate block name: ${manifest.name}`);
-    seenNames.add(manifest.name);
+    const lookupName = manifest.name.toLowerCase();
+    if (seenNames.has(lookupName)) fail(slug, `duplicate block name: ${manifest.name}`);
+    seenNames.add(lookupName);
 
     const sources = listTemplateFiles(templateDir, templateDir, slug)
       .map((path) => toPosix(relative(templateDir, path)))

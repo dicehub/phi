@@ -247,8 +247,13 @@ const toc: TocItem[] = [
           </li>
         </ul>
         <CodeBlock code={`import { DeleteResource } from "@dicehub/phi/blocks/delete-resource";`} lang="typescript" />
-        <CodeBlock code={`pnpm dlx @dicehub/phi init
-pnpm dlx @dicehub/phi add PageHeader`} lang="bash" />
+        <CodeBlock code="pnpm dlx @dicehub/phi add PageHeader" lang="bash" />
+        <p>
+          The CLI installs source blocks in <code>src/components/phi</code> by default.
+          To change the directory, use <a href="/docs/cli#configuration"><code>phi init</code></a> before installation.
+          With the default directory, import the block in <code>src/App.vue</code> as shown below.
+        </p>
+        <CodeBlock code={`import PageHeader from "./components/phi/page-header/PageHeader.vue";`} lang="typescript" />
 
         <Callout type="info">
           <p><strong>When to use source blocks:</strong></p>

@@ -1,5 +1,35 @@
 import { expect, test } from "@playwright/test";
 
+for (const direction of ["ltr", "rtl"] as const) {
+  test(`reveals a wide tab within a narrow ${direction} list without moving the page`, { tag: "@smoke" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/docs/components/tabs");
+    const demo = page.locator(".tabs-demo__overflow");
+    if (direction === "rtl") await demo.getByRole("checkbox").check();
+    const list = demo.getByRole("tablist");
+    const tab = list.getByRole("tab", { name: "Notifications" });
+    await expect(list).toHaveCSS("direction", direction);
+    await demo.locator(".phi-tabs").evaluate((root) => { root.style.width = "136px"; });
+    await expect(list).toHaveAttribute("data-overflowing", "true");
+    await list.scrollIntoViewIfNeeded();
+    const pageTop = await page.evaluate(() => window.scrollY);
+
+    // Reselect after scrolling back to the start, without a native focus scroll.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await list.evaluate((element) => { element.scrollLeft = 0; });
+      await tab.evaluate((element: HTMLElement) => element.click());
+      await expect(tab).toHaveAttribute("aria-selected", "true");
+      const gap = await tab.evaluate((element) => {
+        const bounds = element.getBoundingClientRect();
+        const viewport = element.closest("[role=tablist]")!.getBoundingClientRect();
+        return Math.abs(bounds.left - viewport.left - (viewport.right - bounds.right));
+      });
+      expect(gap).toBeLessThanOrEqual(2);
+      expect(await page.evaluate(() => window.scrollY)).toBe(pageTop);
+    }
+  });
+}
+
 test("mirrors overflow controls and reveals the selected tab in RTL", { tag: "@smoke" }, async ({ page }) => {
   await page.goto("/docs/components/tabs");
   const demo = page.locator(".tabs-demo__overflow");

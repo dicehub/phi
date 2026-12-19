@@ -45,6 +45,36 @@ test("joins labelled controls and preserves native keyboard focus", async ({ pag
   });
 });
 
+test("keeps a single seam between disabled split actions in both directions", async ({ page }) => {
+  await page.goto("/docs/components/button-group#disabled-split-button");
+
+  const demo = page.locator('.button-group-demo[data-variant="disabled-split"]');
+  for (const [label, inset] of [["Deploy", 2], ["Export", 1], ["Delete", 2]] as const) {
+    const group = demo.getByRole("group", { name: label, exact: true });
+    const first = group.locator("> :first-child");
+    const trigger = group.getByRole("button", { name: `More ${label.toLowerCase()} options` });
+    await expect(group.getByRole("button", { name: label, exact: true })).toBeDisabled();
+    await expect(trigger).toBeDisabled();
+    await trigger.click({ force: true });
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+
+    // The disabled trigger supplies the seam. Its outer ring needs one more pixel than an inset ring.
+    await expect(first).toHaveCSS("clip-path", `inset(-8px ${inset}px -8px -8px)`);
+    await expect(trigger).toHaveCSS("margin-left", "-1px");
+    await group.evaluate((element) => element.setAttribute("dir", "rtl"));
+    await expect(first).toHaveCSS("clip-path", `inset(-8px -8px -8px ${inset}px)`);
+    await expect(trigger).toHaveCSS("margin-right", "-1px");
+  }
+
+  const wrapper = demo.locator(".phi-button-tooltip-trigger");
+  await wrapper.focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  await expect(wrapper).toBeFocused();
+  await expect(wrapper).toHaveCSS("clip-path", "none");
+  await expect(wrapper).toHaveCSS("z-index", "1");
+});
+
 test("keeps the outer corners of a disabled control behind its tooltip wrapper", async ({ page }) => {
   await page.goto("/docs/components/button-group#disabled-with-tooltip");
 
@@ -56,6 +86,15 @@ test("keeps the outer corners of a disabled control behind its tooltip wrapper",
   const button = wrapper.locator(".phi-button");
   await expect(button).toBeDisabled();
   expect(await cornerRadii(button)).toEqual({ topLeft: "0px", topRight: "8px", bottomLeft: "0px", bottomRight: "8px" });
+
+  const save = group.getByRole("button", { name: "Save draft" });
+  await expect(save).toBeEnabled();
+  await expect(save).toHaveCSS("clip-path", "inset(-8px 1px -8px -8px)");
+  await wrapper.focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(save).toBeFocused();
+  await expect(save).toHaveCSS("clip-path", "none");
+  await expect(save).toHaveCSS("z-index", "1");
 });
 
 test("mirrors the joined corners under right-to-left", async ({ page }) => {

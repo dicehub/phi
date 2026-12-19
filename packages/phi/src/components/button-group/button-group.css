@@ -51,7 +51,24 @@
   border-bottom-left-radius: 0;
 }
 
-.phi-button-group > :is(button, a, .phi-button):focus-visible,
+/* A translucent neighbour exposes the previous control's ring through the overlap.
+   Leave room for its own ring, which sits outside primary and destructive buttons. */
+.phi-button-group > :has(
+  + :is(.phi-button--primary, .phi-button--destructive):disabled,
+  + * > :is(.phi-button--primary, .phi-button--destructive):disabled
+) {
+  --phi-button-group-seam-inset: 2px;
+}
+
+.phi-button-group:dir(ltr) > :has(+ button:disabled, + * > button:disabled):not(:focus-visible, :has(:focus-visible)) {
+  clip-path: inset(-8px var(--phi-button-group-seam-inset, 1px) -8px -8px);
+}
+
+.phi-button-group:dir(rtl) > :has(+ button:disabled, + * > button:disabled):not(:focus-visible, :has(:focus-visible)) {
+  clip-path: inset(-8px -8px -8px var(--phi-button-group-seam-inset, 1px));
+}
+
+.phi-button-group > :focus-visible,
 .phi-button-group > :has(:focus-visible) {
   z-index: 1;
 }

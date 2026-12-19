@@ -29,11 +29,11 @@ Usage:
 
 Commands:
   help     Print this help.
-  init     Create phi.json with the block install directory.
+  init     Optionally save the block install directory in phi.json.
   blocks   List installable blocks.
-  add      Copy a block's source files into your project.
+  add      Copy a block's source files into your project. Names ignore case.
 
-phi.json:
+Defaults when phi.json is absent:
   { "schemaVersion": 1, "blocksDir": "src/components/phi" }
 `;
 
@@ -109,10 +109,9 @@ const createBackupPath = (destination) => {
 
 const readConfig = (projectRoot) => {
   const configPath = join(projectRoot, CONFIG_FILE);
-  if (!existsSync(configPath)) {
-    throw new CliError(`Missing ${CONFIG_FILE}. Run \`phi init\` first.`);
-  }
-  if (!lstatSync(configPath).isFile()) {
+  const config = lstatSync(configPath, { throwIfNoEntry: false });
+  if (!config) return { blocksDir: DEFAULT_BLOCKS_DIR };
+  if (!config.isFile()) {
     throw new CliError(`${CONFIG_FILE} is not a regular file.`);
   }
 
@@ -263,11 +262,13 @@ const readTemplateFile = (packageRoot, templatesRootReal, source) => {
 
 const getBlockTemplate = (registry, name) => {
   const templates = isPlainObject(registry?.blockTemplates) ? registry.blockTemplates : {};
-  const template = Object.hasOwn(templates, name) ? templates[name] : undefined;
-  if (!template) return undefined;
+  const lookupName = name.toLowerCase();
+  const key = Object.keys(templates).find((candidate) => candidate.toLowerCase() === lookupName);
+  if (!key) return undefined;
+  const template = templates[key];
   if (
     !isPlainObject(template) ||
-    template.name !== name ||
+    template.name !== key ||
     template.delivery !== "copy" ||
     typeof template.entryFile !== "string" ||
     !Array.isArray(template.files) ||
@@ -315,7 +316,7 @@ const commandBlocks = ({ registry }) => {
 
 const commandAdd = ({ name, flags, projectRoot, registry, packageRoot }) => {
   if (!name) throw new CliError("Missing block name. Usage: phi add <BlockName>");
-  if (!/^[A-Z][A-Za-z0-9]*$/.test(name)) {
+  if (!/^[A-Za-z][A-Za-z0-9]*$/.test(name)) {
     throw new CliError("Invalid block name. Run `phi blocks` to list installable blocks.");
   }
   const template = getBlockTemplate(registry, name);
@@ -334,6 +335,14 @@ const commandAdd = ({ name, flags, projectRoot, registry, packageRoot }) => {
     const destination = resolveProjectPath(projectRoot, join(blocksDir, file.target));
     return { contents, destination, target: toPosix(join(blocksDir, file.target)) };
   });
+
+  // Targets include the block directory. The manifest names the entry relative to it.
+  const entryIndex = template.files.findIndex(
+    ({ target }) => target.slice(target.indexOf("/") + 1) === template.entryFile,
+  );
+  if (entryIndex === -1) throw new CliError(`Registry entry for ${template.name} is missing its entry file.`);
+  const fromSrc = toPosix(relative(join(projectRoot, "src"), plan[entryIndex].destination));
+  const specifier = fromSrc.startsWith("../") ? fromSrc : `./${fromSrc}`;
 
   const collisions = plan.filter(({ destination }) => {
     try {
@@ -361,9 +370,10 @@ const commandAdd = ({ name, flags, projectRoot, registry, packageRoot }) => {
     .filter(Boolean)
     .sort((left, right) => left.localeCompare(right));
   const importLines = imports.length
-    ? `\nRequired Phi imports:\n${imports.map((path) => `  ${path}`).join("\n")}`
+    ? `\n\nRequired Phi imports:\n${imports.map((path) => `  ${path}`).join("\n")}`
     : "";
-  return { code: 0, out: `Installed ${name}:\n${installed}\n${importLines}\n` };
+  const example = `From src/App.vue:\n  import ${template.name} from ${JSON.stringify(specifier)};`;
+  return { code: 0, out: `Installed ${template.name}:\n${installed}${importLines}\n\n${example}\n` };
 };
 
 export const runCli = (args, io) => {

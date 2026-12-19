@@ -112,12 +112,20 @@ test("blocks lists templates without requiring a config", () => {
   assert.match(empty.out, /No installable blocks/);
 });
 
-test("add requires a valid config", () => {
-  assert.throws(() => run(["add", "PageHeader"], { cwd: makeProject(false), registry }), /Missing phi\.json/);
+test("add accepts a case-insensitive name and uses the default directory without creating phi.json", () => {
+  const cwd = makeProject(false);
+  const result = run(["add", "pageheader"], { cwd, registry });
+  assert.equal(existsSync(join(cwd, "phi.json")), false);
+  assert.equal(readFileSync(join(cwd, "src/components/phi/page-header/PageHeader.vue"), "utf8"), TEMPLATE_VUE);
+  assert.match(result.out, /Installed PageHeader:/);
+  assert.ok(result.out.includes('import PageHeader from "./components/phi/page-header/PageHeader.vue";'));
+});
 
+test("add rejects invalid configuration instead of using the default directory", () => {
   const malformed = makeProject(false);
   writeFileSync(join(malformed, "phi.json"), "{ nope");
   assert.throws(() => run(["add", "PageHeader"], { cwd: malformed, registry }), /not valid JSON/);
+  assert.equal(existsSync(join(malformed, "src")), false);
 
   const extraKey = makeProject(false);
   writeFileSync(join(extraKey, "phi.json"), JSON.stringify({ schemaVersion: 1, blocksDir: "x", extra: 1 }));
@@ -128,10 +136,17 @@ test("add requires a valid config", () => {
   assert.throws(() => run(["add", "PageHeader"], { cwd: badVersion, registry }), /unsupported schemaVersion/);
 });
 
-test("add rejects unknown and wrong-case block names", () => {
+test("add rejects a dangling config symlink", () => {
+  const cwd = makeProject(false);
+  symlinkSync(join(cwd, "absent.json"), join(cwd, "phi.json"));
+  assert.throws(() => run(["add", "PageHeader"], { cwd, registry }), /not a regular file/);
+  assert.equal(existsSync(join(cwd, "src")), false);
+});
+
+test("add rejects unknown and invalid block names", () => {
   const cwd = makeProject();
   assert.throws(() => run(["add"], { cwd, registry }), /Missing block name/);
-  assert.throws(() => run(["add", "pageheader"], { cwd, registry }), /Invalid block name/);
+  assert.throws(() => run(["add", "page-header"], { cwd, registry }), /Invalid block name/);
   assert.throws(() => run(["add", "Nope"], { cwd, registry }), /Unknown block: Nope/);
   assert.throws(() => run(["add", "Bad\nName"], { cwd, registry }), /Invalid block name/);
 });
@@ -146,6 +161,30 @@ test("add installs template files and reports imports", () => {
   );
   assert.match(result.out, /src\/components\/phi\/page-header\/PageHeader\.vue/);
   assert.match(result.out, /@dicehub\/phi\/components\/tabs/);
+});
+
+test("add reports the declared Vue entry for a multi-file block outside src", () => {
+  const cwd = makeProject(false);
+  run(["init", "--blocks-dir", "app/ui"], { cwd, registry });
+  const packageRoot = makePackageRoot();
+  const templateDir = join(packageRoot, "templates/blocks/page-header");
+  mkdirSync(join(templateDir, "parts"));
+  writeFileSync(join(templateDir, "parts/Title.vue"), TEMPLATE_VUE);
+  const template = registry.blockTemplates.PageHeader;
+  const blockTemplates = {
+    PageHeader: {
+      ...template,
+      entryFile: "parts/Title.vue",
+      files: [
+        ...template.files,
+        { source: "templates/blocks/page-header/parts/Title.vue", target: "page-header/parts/Title.vue" },
+      ],
+    },
+  };
+  const result = runCli(["add", "PAGEHEADER"], { cwd, packageRoot, registry: { ...registry, blockTemplates } });
+  assert.ok(result.out.includes('import PageHeader from "../app/ui/page-header/parts/Title.vue";'));
+  assert.equal(readFileSync(join(cwd, "app/ui/page-header/parts/Title.vue"), "utf8"), TEMPLATE_VUE);
+  assert.equal(readFileSync(join(cwd, "app/ui/page-header/PageHeader.vue"), "utf8"), TEMPLATE_VUE);
 });
 
 test("add aborts on collision without --force and writes nothing", () => {
@@ -276,6 +315,15 @@ test("add rejects a malformed registry entry", () => {
   const cwd = makeProject();
   const broken = { blockTemplates: { PageHeader: { name: "Other" } } };
   assert.throws(() => run(["add", "PageHeader"], { cwd, registry: broken }), /malformed/);
+});
+
+test("add rejects an undeclared entry file before writing", () => {
+  const cwd = makeProject(false);
+  const broken = {
+    blockTemplates: { PageHeader: { ...registry.blockTemplates.PageHeader, entryFile: "Missing.vue" } },
+  };
+  assert.throws(() => run(["add", "PageHeader"], { cwd, registry: broken }), /missing its entry file/);
+  assert.equal(existsSync(join(cwd, "src")), false);
 });
 
 test("add surfaces missing packaged sources", () => {
