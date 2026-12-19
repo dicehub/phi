@@ -91,11 +91,13 @@ import { Tabs } from "@dicehub/phi/components/tabs";
 ${baseTabsCode}
 
 const activeTab = ref("tab1");
+const loading = ref(false);
 </script>
 
 <template>
   <div class="tabs-demo__stack">
-    <Tabs v-model:value="activeTab" :tabs="tabs" aria-label="Controlled sections" />
+    <label><input v-model="loading" type="checkbox" /> Simulate loading</label>
+    <Tabs v-model:value="activeTab" :tabs="loading ? [] : tabs" aria-label="Controlled sections" />
     <p class="tabs-demo__status">Active tab: <code>{{ activeTab }}</code></p>
   </div>
 </template>`;
@@ -146,21 +148,21 @@ export const tabsExamples = [
     id: "small-size",
     title: "Small Size",
     variant: "small",
-    description: "Use `size=\"sm\"` for a compact tab bar. Segmented tabs are 22px high and underline tabs are 26px high at the default font size.",
+    description: "Use `size=\"sm\"` for a compact tab bar. Both variants are 26px high at the default font size.",
     code: smallSizeCode,
   },
   {
     id: "controlled",
     title: "Controlled",
     variant: "controlled",
-    description: "Use `v-model:value` or `value` with `@value-change` for controlled state.",
+    description: "Use `v-model:value` or `value` with `@value-change` to keep the selection while the list reloads. An empty array hides the tab list.",
     code: controlledCode,
   },
   {
     id: "horizontal-overflow",
     title: "Horizontal Overflow",
     variant: "overflow",
-    description: "When segmented tabs overflow their container, scroll controls appear at the clipped edge. Use them, horizontal scrolling, or mouse drag to reveal off-screen tabs. Use `PrimitiveLocaleProvider` to set the direction for keyboard navigation, controls, and edge fades. Underline tabs use native horizontal scrolling.",
+    description: "Select a tab to bring it into view within the list. Scrolling respects reduced motion. Segmented tabs also support edge controls and mouse drag. Use `PrimitiveLocaleProvider` to set the direction for keyboard navigation, controls, and edge fades. Underline tabs use native horizontal scrolling.",
     code: overflowTabsCode,
   },
 ] as const;

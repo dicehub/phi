@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, useAttrs, watch } from "vue";
+import { computed, nextTick, reactive, ref, useAttrs, watch } from "vue";
 import { DEFAULT_LOCALE, useLocaleContext } from "@ark-ui/vue/locale";
 import {
   TabIndicator,
@@ -82,8 +82,6 @@ const drag = reactive({
   startX: 0,
 });
 
-let resizeObserver: ResizeObserver | undefined;
-
 const resolvedVariant = computed(() => resolveTabsVariant(props.variant));
 const resolvedSize = computed(() => resolveTabsSize(props.size));
 const resolvedLabels = computed(() => ({
@@ -138,6 +136,9 @@ const updateOverflowState = () => {
   canScrollEnd.value = isOverflowing.value && maxScroll - scrolled > 1;
 };
 
+const scrollBehavior = (): ScrollBehavior =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
 const scrollTabIntoView = (value: string) => {
   const element = getListElement();
   if (!element || !isOverflowing.value) return;
@@ -154,24 +155,30 @@ const scrollTabIntoView = (value: string) => {
     const parsed = Number.parseFloat(value);
     return Number.isFinite(parsed) ? parsed : 0;
   };
-  const leftInset = Math.min(parsePixels(styles.scrollPaddingLeft), element.clientWidth / 2);
-  const rightInset = Math.min(parsePixels(styles.scrollPaddingRight), element.clientWidth / 2);
-  let nextScrollLeft = element.scrollLeft;
-
-  if (tabRect.left < listRect.left + leftInset) {
-    nextScrollLeft -= listRect.left + leftInset - tabRect.left;
-  } else if (tabRect.right > listRect.right - rightInset) {
-    nextScrollLeft += tabRect.right - (listRect.right - rightInset);
+  // Reserve only the space left beside the tab for the two scroll controls.
+  const maxInset = Math.max(0, (listRect.width - tabRect.width) / 2);
+  const leftInset = Math.min(parsePixels(styles.scrollPaddingLeft), maxInset);
+  const rightInset = Math.min(parsePixels(styles.scrollPaddingRight), maxInset);
+  const leftDelta = tabRect.left - (listRect.left + leftInset);
+  const rightDelta = tabRect.right - (listRect.right - rightInset);
+  const rtl = styles.direction === "rtl";
+  let delta = 0;
+  if (tabRect.width > listRect.width) {
+    delta = rtl ? rightDelta : leftDelta;
+  } else if (leftDelta < 0) {
+    delta = leftDelta;
+  } else if (rightDelta > 0) {
+    delta = rightDelta;
   }
 
+  const nextScrollLeft = element.scrollLeft + delta;
   const maxScrollLeft = element.scrollWidth - element.clientWidth;
-  const rtl = styles.direction === "rtl";
   const clampedScrollLeft = rtl
     ? Math.max(-maxScrollLeft, Math.min(nextScrollLeft, 0))
     : Math.max(0, Math.min(nextScrollLeft, maxScrollLeft));
   if (Math.abs(clampedScrollLeft - element.scrollLeft) <= 1) return;
 
-  element.scrollTo({ left: clampedScrollLeft, behavior: "smooth" });
+  element.scrollTo({ left: clampedScrollLeft, behavior: scrollBehavior() });
 };
 
 const getTabsScrollDistance = (element: HTMLElement) => {
@@ -197,19 +204,12 @@ const scrollTabs = (direction: "start" | "end") => {
   const towardEnd = direction === "end" ? distance : -distance;
   element.scrollBy({
     left: isRtl.value ? -towardEnd : towardEnd,
-    behavior: "smooth",
+    behavior: scrollBehavior(),
   });
 };
 
 const scheduleOverflowCheck = () => {
   void nextTick(updateOverflowState);
-};
-
-const scheduleSelectedTabReveal = () => {
-  void nextTick(() => {
-    updateOverflowState();
-    scrollTabIntoView(currentValue.value);
-  });
 };
 
 const itemTag = (item: TabsItem) => item.as ?? (item.href ? "a" : "button");
@@ -294,11 +294,17 @@ const finishDrag = (event: PointerEvent) => {
 };
 
 const handleClickCapture = (event: MouseEvent) => {
-  if (!drag.moved) return;
+  if (drag.moved) {
+    event.preventDefault();
+    event.stopPropagation();
+    drag.moved = false;
+    return;
+  }
 
-  event.preventDefault();
-  event.stopPropagation();
-  drag.moved = false;
+  // Reselecting a partially hidden tab does not trigger the value watcher.
+  if (event.target instanceof Element && event.target.closest('[role="tab"][aria-selected="true"]:not([data-disabled])')) {
+    scrollTabIntoView(currentValue.value);
+  }
 };
 
 watch(
@@ -312,25 +318,22 @@ watch(
   { deep: true },
 );
 
-watch(() => props.variant, scheduleOverflowCheck);
-watch(() => locale.value.dir, scheduleSelectedTabReveal);
+watch([resolvedVariant, resolvedSize], scheduleOverflowCheck);
 
-watch(currentValue, (value) => {
-  void nextTick(() => scrollTabIntoView(value));
-});
+watch([listRef, currentValue, () => locale.value.dir], () => {
+  updateOverflowState();
+  // The list becomes scrollable once Vue applies data-overflowing.
+  void nextTick(() => scrollTabIntoView(currentValue.value));
+}, { flush: "post" });
 
-onMounted(() => {
-  scheduleSelectedTabReveal();
+// An empty tab collection removes the list. Observe the new list when items return.
+watch(listRef, (_, __, onCleanup) => {
   const element = getListElement();
   if (!element || typeof ResizeObserver === "undefined") return;
-
-  resizeObserver = new ResizeObserver(updateOverflowState);
-  resizeObserver.observe(element);
-});
-
-onBeforeUnmount(() => {
-  resizeObserver?.disconnect();
-});
+  const observer = new ResizeObserver(updateOverflowState);
+  observer.observe(element);
+  onCleanup(() => observer.disconnect());
+}, { flush: "post" });
 </script>
 
 <template>

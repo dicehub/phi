@@ -47,35 +47,34 @@ const toc = [
           <p class="docs-label"><strong>Help</strong></p>
           <CodeBlock code="pnpm dlx @dicehub/phi help" lang="bash" />
 
-          <p class="docs-label"><strong>Initialize the config once per project</strong></p>
-          <CodeBlock code="pnpm dlx @dicehub/phi init" lang="bash" />
-
           <p class="docs-label"><strong>List installable blocks</strong></p>
           <CodeBlock code="pnpm dlx @dicehub/phi blocks" lang="bash" />
 
           <p class="docs-label"><strong>Install a block</strong></p>
           <CodeBlock code="pnpm dlx @dicehub/phi add PageHeader" lang="bash" />
+          <p>
+            By default, <code>phi add</code> copies the block into <code>src/components/phi</code>.
+            The command prints the import to use in <code>src/App.vue</code>.
+          </p>
+          <CodeBlock code={`import PageHeader from "./components/phi/page-header/PageHeader.vue";`} lang="typescript" />
         </section>
 
         <section id="configuration" class="docs-section">
           <h2><a class="docs-section-anchor" href="#configuration">Configuration</a></h2>
           <p>
-            <code>phi init</code> writes a <code>phi.json</code> in the project root. The
-            <code>blocksDir</code> sets where <code>phi add</code> copies block source, relative to the project root.
+            Configuration is optional. To choose another directory, run <code>phi init</code> before installing a block.
+            It saves <code>blocksDir</code> in <code>phi.json</code> relative to the project root.
           </p>
-          <CodeBlock code={`{\n  "schemaVersion": 1,\n  "blocksDir": "src/components/phi"\n}`} lang="json" />
-          <p>
-            Choose a different directory with <code>--blocks-dir</code>, and overwrite an existing config with
-            <code>--force</code>:
-          </p>
-          <CodeBlock code="pnpm dlx @dicehub/phi init --blocks-dir app/ui --force" lang="bash" />
+          <CodeBlock code="pnpm dlx @dicehub/phi init --blocks-dir app/ui" lang="bash" />
+          <CodeBlock code={`{\n  "schemaVersion": 1,\n  "blocksDir": "app/ui"\n}`} lang="json" />
+          <p>Use <code>phi init --force</code> to replace an existing configuration.</p>
         </section>
 
         <section id="behavior" class="docs-section">
           <h2><a class="docs-section-anchor" href="#behavior">Behavior</a></h2>
           <ul>
-            <li><code>phi add</code> requires a valid <code>phi.json</code>; <code>phi blocks</code> works without one.</li>
-            <li>Block names are exact and case-sensitive.</li>
+            <li>If <code>phi.json</code> exists, <code>phi add</code> checks it before copying files. Invalid settings stop the install.</li>
+            <li>Block names are case-insensitive. Both <code>PageHeader</code> and <code>pageheader</code> install the same block.</li>
             <li>Existing files abort the install. <code>--force</code> replaces only the files declared by that block.</li>
             <li>The CLI never deletes files, runs package managers, executes shell commands, or downloads content.</li>
             <li>Copied templates keep their final <code>@dicehub/phi</code> imports; no import rewriting happens.</li>

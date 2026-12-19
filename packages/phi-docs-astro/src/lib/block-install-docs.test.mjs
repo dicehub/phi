@@ -49,8 +49,9 @@ describe("block installation docs", () => {
   it("keeps the installation guide aligned with the shipped CLI", () => {
     const installation = readFileSync(join(docsRoot, "pages", "docs", "installation.astro"), "utf8");
 
-    assert.match(installation, /pnpm dlx @dicehub\/phi init/);
     assert.match(installation, /pnpm dlx @dicehub\/phi add PageHeader/);
+    assert.doesNotMatch(installation, /pnpm dlx @dicehub\/phi init\s+pnpm dlx @dicehub\/phi add/);
+    assert.ok(installation.includes('import PageHeader from "./components/phi/page-header/PageHeader.vue";'));
     assert.doesNotMatch(installation, /CLI is not available|once the CLI ships/);
   });
 });
