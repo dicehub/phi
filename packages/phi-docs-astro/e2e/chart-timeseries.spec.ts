@@ -19,6 +19,35 @@ async function hoverClusteredMarker(page: Page, canvas: Locator, tooltip: Locato
   throw new Error("Could not hover the clustered reference marker");
 }
 
+test("selects a time range after switching themes and resizing the chart", async ({ page }) => {
+  await page.goto("/docs/charts/timeseries#time-range-selection");
+
+  const section = page.locator("#time-range-selection");
+  const canvas = section.locator("canvas").first();
+  await expect(canvas).toBeVisible();
+  const original = await canvas.elementHandle();
+  if (!original) throw new Error("Missing chart canvas before the theme change");
+  await page.getByRole("button", { name: "Toggle theme" }).first().click();
+  await expect.poll(() => original.evaluate((el) => el.isConnected)).toBe(false);
+  await expect(canvas).toBeVisible();
+
+  // Check the drawing buffer because max-width can shrink the canvas before ECharts resizes it.
+  const bufferWidth = () => canvas.evaluate((el: HTMLCanvasElement) => el.width);
+  const initialWidth = await bufferWidth();
+  await section.locator('[data-phi-component="TimeseriesChart"]').evaluate((el) => { el.style.width = "75%"; });
+  await expect.poll(bufferWidth).toBeLessThan(initialWidth);
+
+  await canvas.scrollIntoViewIfNeeded();
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error("Time range canvas has no bounding box");
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width * 0.3, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.7, y, { steps: 8 });
+  await page.mouse.up();
+  await expect(section.locator(".chart-timeseries-demo__selection")).toHaveText(/^Selected range: .+ - .+$/);
+});
+
 test("renders the tooltip footer below values in standard and marker tooltips", async ({ page }) => {
   await page.goto("/docs/charts/timeseries#tooltip-footer");
 

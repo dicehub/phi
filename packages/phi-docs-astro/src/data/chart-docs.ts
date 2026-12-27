@@ -211,7 +211,7 @@ export const timeseriesProps = [
   { name: "incomplete", type: "{ before?: number; after?: number }", defaultValue: "-", description: "Renders incomplete edge ranges as dashed lines." },
   { name: "enableLegendSelection", type: "boolean", defaultValue: "false", description: "Adds a hidden legend so custom legend items can drive series visibility." },
   { name: "loading", type: "boolean", defaultValue: "false", description: "Shows a mode-aware skeleton matching the line or bar chart type." },
-  { name: "onTimeRangeChange", type: "(from: number, to: number) => void", defaultValue: "-", description: "Called when the user drags to select a time range." },
+  { name: "onTimeRangeChange", type: "(from: number, to: number) => void", defaultValue: "-", description: "Called once per completed drag. Selection remains available after theme changes and loading." },
   { name: "height", type: "number", defaultValue: "350", description: "Chart height in pixels." },
   { name: "isDarkMode", type: "boolean", defaultValue: "false", description: "Initializes ECharts with dark mode and dark chart colors." },
   { name: "ariaDescription", type: "string", defaultValue: "-", description: "Accessible chart description passed to ECharts aria labels." },

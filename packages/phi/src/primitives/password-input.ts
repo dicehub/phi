@@ -1,0 +1,27 @@
+export {
+  PasswordInput as PrimitivePasswordInput,
+  PasswordInputContext as PrimitivePasswordInputContext,
+  PasswordInputControl as PrimitivePasswordInputControl,
+  PasswordInputIndicator as PrimitivePasswordInputIndicator,
+  PasswordInputInput as PrimitivePasswordInputInput,
+  PasswordInputLabel as PrimitivePasswordInputLabel,
+  PasswordInputRoot as PrimitivePasswordInputRoot,
+  PasswordInputRootProvider as PrimitivePasswordInputRootProvider,
+  PasswordInputVisibilityTrigger as PrimitivePasswordInputVisibilityTrigger,
+  passwordInputAnatomy as primitivePasswordInputAnatomy,
+  usePasswordInput as usePrimitivePasswordInput,
+  usePasswordInputContext as usePrimitivePasswordInputContext,
+} from "@ark-ui/vue/password-input";
+export type {
+  PasswordInputContextProps as PrimitivePasswordInputContextProps,
+  PasswordInputControlProps as PrimitivePasswordInputControlProps,
+  PasswordInputIndicatorProps as PrimitivePasswordInputIndicatorProps,
+  PasswordInputInputProps as PrimitivePasswordInputInputProps,
+  PasswordInputLabelProps as PrimitivePasswordInputLabelProps,
+  PasswordInputRootProps as PrimitivePasswordInputRootProps,
+  PasswordInputRootProviderProps as PrimitivePasswordInputRootProviderProps,
+  PasswordInputVisibilityChangeDetails as PrimitivePasswordInputVisibilityChangeDetails,
+  PasswordInputVisibilityTriggerProps as PrimitivePasswordInputVisibilityTriggerProps,
+  UsePasswordInputProps as PrimitiveUsePasswordInputProps,
+  UsePasswordInputReturn as PrimitiveUsePasswordInputReturn,
+} from "@ark-ui/vue/password-input";
