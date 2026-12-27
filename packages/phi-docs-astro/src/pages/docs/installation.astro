@@ -135,15 +135,24 @@ const toc: TocItem[] = [
         <h2><a class="docs-section-anchor" href="#ark-ui-primitives">Ark UI Primitives</a></h2>
         <p>
           Phi is built on top of <a href="https://ark-ui.com" target="_blank" rel="noopener noreferrer" class="docs-link">Ark UI</a>.
-          For advanced use cases where you need access to the underlying
-          primitives, Phi re-exports primitives with both barrel and granular imports.
+          Phi re-exports unstyled primitives for custom controls. Use <code>PrimitiveListbox</code> for a list of
+          selectable options or <code>PrimitivePasswordInput</code> for a password field with a visibility toggle.
         </p>
 
         <p class="docs-label"><strong>Barrel Import</strong></p>
-        <CodeBlock code={`import { Select, Dialog, Tabs } from "@dicehub/phi/primitives";`} lang="typescript" />
+        <CodeBlock code={`import {
+  PrimitiveSelect,
+  PrimitiveDialog,
+  PrimitiveTabsRoot,
+  PrimitiveListbox,
+  PrimitivePasswordInput,
+} from "@dicehub/phi/primitives";`} lang="typescript" />
 
         <p class="docs-label"><strong>Granular Imports (Recommended)</strong></p>
-        <CodeBlock code={`import { Select } from "@dicehub/phi/primitives/select";\nimport { Dialog } from "@dicehub/phi/primitives/dialog";`} lang="typescript" />
+        <CodeBlock code={`import { PrimitiveSelect } from "@dicehub/phi/primitives/select";
+import { Dialog as PrimitiveDialog } from "@dicehub/phi/primitives/dialog";
+import { PrimitiveListbox } from "@dicehub/phi/primitives/listbox";
+import { PrimitivePasswordInput } from "@dicehub/phi/primitives/password-input";`} lang="typescript" />
 
         <Callout type="info">
           <p>Prefer styled Phi components when available. Primitives are for custom composition and lower-level control.</p>

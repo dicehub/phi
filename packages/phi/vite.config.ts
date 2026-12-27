@@ -21,6 +21,8 @@ const libraryEntries = {
   primitives: source("primitives", "index.ts"),
   "primitives/dialog": source("primitives", "dialog.ts"),
   "primitives/field": source("primitives", "field.ts"),
+  "primitives/listbox": source("primitives", "listbox.ts"),
+  "primitives/password-input": source("primitives", "password-input.ts"),
   "primitives/select": source("primitives", "select.ts"),
   "primitives/tabs": source("primitives", "tabs.ts"),
   "primitives/tooltip": source("primitives", "tooltip.ts"),

@@ -288,6 +288,14 @@
       "types": "./dist/primitives/field.d.ts",
       "import": "./dist/primitives/field.js"
     },
+    "./primitives/listbox": {
+      "types": "./dist/primitives/listbox.d.ts",
+      "import": "./dist/primitives/listbox.js"
+    },
+    "./primitives/password-input": {
+      "types": "./dist/primitives/password-input.d.ts",
+      "import": "./dist/primitives/password-input.js"
+    },
     "./primitives/tabs": {
       "types": "./dist/primitives/tabs.d.ts",
       "import": "./dist/primitives/tabs.js"

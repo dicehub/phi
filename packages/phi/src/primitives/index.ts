@@ -2,6 +2,8 @@ export * from "./select";
 export * from "./tabs";
 export * from "./tooltip";
 export * from "./field";
+export * from "./listbox";
+export * from "./password-input";
 export { LocaleProvider as PrimitiveLocaleProvider } from "@ark-ui/vue/locale";
 
 export {

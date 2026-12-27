@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, getCurrentInstance, onBeforeUnmount, ref, watch } from "vue";
 import type * as echarts from "echarts/core";
 import type { BarSeriesOption, LineSeriesOption } from "echarts/charts";
 import type { SeriesOption, SetOptionOpts } from "echarts";
@@ -90,6 +90,7 @@ type ChartExpose = {
   resize: () => void;
 };
 
+const instance = getCurrentInstance();
 const chartRef = ref<ChartExpose | null>(null);
 const hasTimeRangeCallback = computed(() => typeof props.onTimeRangeChange === "function");
 const tooltipValueFormatter = computed(() => props.tooltipValueFormat ?? props.yAxisTickLabelFormat);
@@ -292,11 +293,6 @@ const options = computed<PhiChartOption>(() => {
   };
 });
 
-// ECharts clears the active global cursor when setOption replaces options with notMerge.
-const brushResetKey = computed(() =>
-  props.optionUpdateBehavior?.notMerge ? options.value : undefined,
-);
-
 const events = computed<Partial<ChartEvents>>(() => {
   const handlers: Partial<ChartEvents> = {
     mouseover: (params) => {
@@ -323,7 +319,10 @@ const events = computed<Partial<ChartEvents>>(() => {
       const range = params.areas[0]?.coordRange;
       if (!Array.isArray(range) || typeof range[0] !== "number" || typeof range[1] !== "number") return;
 
-      props.onTimeRangeChange?.(range[0], range[1]);
+      // Vue emits to onTimeRangeChange directly. A kebab-case prop binding needs a separate call.
+      if (props.onTimeRangeChange !== instance?.vnode.props?.onTimeRangeChange) {
+        props.onTimeRangeChange?.(range[0], range[1]);
+      }
       emit("timeRangeChange", range[0], range[1]);
       chartRef.value?.dispatchAction({ type: "brush", areas: [] });
     };
@@ -332,17 +331,15 @@ const events = computed<Partial<ChartEvents>>(() => {
   return handlers;
 });
 
-onMounted(() => {
-  void nextTick(syncBrushMode);
-});
+// Chart initializes asynchronously and replaces its instance when the theme changes.
+// Follow the live instance so the cursor is applied after initialization.
+watch([getChart, hasTimeRangeCallback], syncBrushMode, { flush: "post" });
 
+// Only deep-watch options when setOption replaces the brush model.
 watch(
-  () => [props.onTimeRangeChange, props.loading, brushResetKey.value],
-  () => {
-    void nextTick(syncBrushMode);
-  },
-  // Chart also applies nested data changes. Only notMerge exposes options here.
-  { deep: true },
+  () => props.optionUpdateBehavior?.notMerge ? [options.value, props.optionUpdateBehavior] : undefined,
+  syncBrushMode,
+  { deep: true, flush: "post" },
 );
 
 watch(

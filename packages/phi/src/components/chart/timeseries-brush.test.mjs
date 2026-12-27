@@ -47,6 +47,76 @@ const renderer = vue.createRenderer({
   },
 });
 
+async function mountChart(t, { notMerge = false, markers = [] } = {}) {
+  const originalObserver = Object.getOwnPropertyDescriptor(globalThis, "ResizeObserver");
+  Object.defineProperty(globalThis, "ResizeObserver", {
+    configurable: true,
+    value: class { observe() {} disconnect() {} },
+  });
+  t.after(() => {
+    if (originalObserver) Object.defineProperty(globalThis, "ResizeObserver", originalObserver);
+    else delete globalThis.ResizeObserver;
+  });
+  let chart;
+  const api = {
+    ...echarts,
+    init: (_, theme) => (chart = echarts.init(null, theme, {
+      renderer: "svg", ssr: true, width: 600, height: 300,
+    })),
+  };
+  const data = vue.ref([{
+    name: "Requests", color: "#123456",
+    data: [[1_700_000_000_000, 10], [1_700_000_100_000, 20]],
+  }]);
+  const state = vue.reactive({ isDarkMode: false, loading: false, onTimeRangeChange() {} });
+  const app = renderer.createApp({
+    render: () => vue.h(TimeseriesChart, {
+      echarts: api,
+      data: data.value,
+      markers,
+      optionUpdateBehavior: { notMerge, lazyUpdate: false },
+      ...state,
+    }),
+  });
+  app.mount({ children: [] });
+  t.after(() => app.unmount());
+  const flush = async () => { for (let i = 0; i < 4; i++) await vue.nextTick(); };
+  const brushType = () => chart.getModel().getComponent("brush").brushOption.brushType;
+  await flush();
+  assert.equal(brushType(), "lineX");
+  return { data, state, getChart: () => chart, brushType, flush };
+}
+
+test("restores drag selection when the theme changes or loading ends", async (t) => {
+  const { state, getChart, brushType, flush } = await mountChart(t);
+  const selections = [];
+  state.onTimeRangeChange = (from, to) => selections.push([from, to]);
+  const initial = getChart();
+  state.isDarkMode = true;
+  await flush();
+  assert.ok(initial.isDisposed());
+  assert.notEqual(getChart(), initial);
+  assert.equal(brushType(), "lineX", "the new dark chart must accept drag selection");
+  getChart().trigger("brushend", { areas: [{ coordRange: [10, 20] }] });
+  assert.deepEqual(selections, [[10, 20]], "one drag should report one range");
+
+  state.loading = true;
+  await flush();
+  assert.ok(getChart().isDisposed());
+  state["on-time-range-change"] = state.onTimeRangeChange;
+  delete state.onTimeRangeChange;
+  state.loading = false;
+  await flush();
+  assert.equal(brushType(), "lineX", "the chart must accept drag selection after loading");
+  getChart().trigger("brushend", { areas: [{ coordRange: [30, 40] }] });
+  assert.deepEqual(selections, [[10, 20], [30, 40]], "a template callback should also run once");
+
+  delete state["on-time-range-change"];
+  state.isDarkMode = false;
+  await flush();
+  assert.equal(brushType(), false, "selection must stay off without a callback");
+});
+
 for (const [label, notMerge, markers] of [
   ["default merging without markers", false, []],
   ["notMerge without markers", true, []],
@@ -54,46 +124,11 @@ for (const [label, notMerge, markers] of [
 ]) {
   for (const mutation of ["append", "replace timestamp"]) {
     test(`retains drag selection after ${mutation} with ${label}`, async (t) => {
-      const originalObserver = Object.getOwnPropertyDescriptor(globalThis, "ResizeObserver");
-      Object.defineProperty(globalThis, "ResizeObserver", {
-        configurable: true,
-        value: class { observe() {} disconnect() {} },
-      });
-      t.after(() => {
-        if (originalObserver) Object.defineProperty(globalThis, "ResizeObserver", originalObserver);
-        else delete globalThis.ResizeObserver;
-      });
-      let chart;
-      const api = {
-        ...echarts,
-        init: () => (chart = echarts.init(null, undefined, {
-          renderer: "svg", ssr: true, width: 600, height: 300,
-        })),
-      };
-      const data = vue.ref([{
-        name: "Requests", color: "#123456",
-        data: [[1_700_000_000_000, 10], [1_700_000_100_000, 20]],
-      }]);
-      const app = renderer.createApp({
-        render: () => vue.h(TimeseriesChart, {
-          echarts: api,
-          data: data.value,
-          markers,
-          optionUpdateBehavior: { notMerge, lazyUpdate: false },
-          onTimeRangeChange() {},
-        }),
-      });
-      app.mount({ children: [] });
-      t.after(() => app.unmount());
-      const flush = async () => { for (let i = 0; i < 4; i++) await vue.nextTick(); };
-      const brushType = () => chart.getModel().getComponent("brush").brushOption.brushType;
-      await flush();
-      assert.equal(brushType(), "lineX");
-
+      const { data, getChart, brushType, flush } = await mountChart(t, { notMerge, markers });
       if (mutation === "append") data.value[0].data.push([1_700_000_200_000, 30]);
       else data.value[0].data[1][0] += 60_000;
       await flush();
-      assert.deepEqual(chart.getOption().series[0].data, vue.toRaw(data.value[0].data));
+      assert.deepEqual(getChart().getOption().series[0].data, vue.toRaw(data.value[0].data));
       assert.equal(brushType(), "lineX", "data updates must retain drag selection");
     });
   }
