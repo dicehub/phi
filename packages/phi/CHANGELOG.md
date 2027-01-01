@@ -1,5 +1,17 @@
 # @dicehub/phi
 
+## 1.10.0
+
+### Minor Changes
+
+- f70884c: Add unstyled Ark UI primitives for selectable lists and password fields. Import `PrimitiveListbox` and `PrimitivePasswordInput` from `@dicehub/phi/primitives` or their individual `listbox` and `password-input` entry points.
+
+  `TimeseriesChart` keeps drag selection available after theme changes and loading. A drag now reports the selected range once to Vue event listeners.
+
+### Patch Changes
+
+- eb9054f: `Button` keeps keyboard focus while loading, even when `disabled` is also set. It reports `aria-disabled` and `aria-busy` and blocks activation and form submission until loading ends.
+
 ## 1.9.0
 
 ### Minor Changes
