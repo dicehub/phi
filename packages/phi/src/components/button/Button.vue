@@ -10,6 +10,7 @@ import {
 } from "vue";
 import { hasMeaningfulSlotContent } from "../../utils/slot-content";
 import Tooltip from "../tooltip/Tooltip.vue";
+import { loadingButtonAttrs } from "./loading";
 import {
   BUTTON_DEFAULT_SHAPE,
   BUTTON_DEFAULT_SIZE,
@@ -54,7 +55,7 @@ export default defineComponent({
     const resolvedVariant = computed(() => resolveButtonVariant(props.variant, props.tone));
     const resolvedSize = computed(() => resolveButtonSize(props.size));
     const resolvedShape = computed(() => resolveButtonShape(props.shape));
-    const isDisabled = computed(() => props.disabled || props.loading);
+    const isDisabled = computed(() => props.disabled && !props.loading);
     const hasDefaultSlotContent = computed(
       () => slots.default?.().some(hasMeaningfulSlotContent) ?? false,
     );
@@ -82,7 +83,7 @@ export default defineComponent({
       const accessibleNameProps = fallbackAccessibleLabel.value
         ? { "aria-label": fallbackAccessibleLabel.value }
         : {};
-      const titleAttrs = isDisabled.value ? disabledTitleAttrs(titleLabel.value, attrs, label) : {};
+      const titleAttrs = props.disabled || props.loading ? disabledTitleAttrs(titleLabel.value, attrs, label) : {};
 
       if (props.loading) {
         children.push(h("span", { class: "phi-button__spinner", "aria-hidden": "true" }));
@@ -106,7 +107,7 @@ export default defineComponent({
 
       return h(
         "button",
-        mergeProps(attrs, accessibleNameProps, titleAttrs, {
+        mergeProps(props.loading ? loadingButtonAttrs(attrs) : attrs, accessibleNameProps, titleAttrs, {
           type: props.type,
           disabled: isDisabled.value,
           class: [
@@ -120,7 +121,6 @@ export default defineComponent({
               "phi-button--with-icon": resolvedShape.value === "base" && hasLabel.value && (props.icon || props.loading),
             },
           ],
-          "aria-busy": props.loading ? "true" : undefined,
         }),
         children,
       );

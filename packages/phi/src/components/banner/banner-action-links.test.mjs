@@ -8,6 +8,7 @@ import { compileScript, parse } from "vue/compiler-sfc";
 import * as banner from "./banner.ts";
 import * as bannerContext from "./banner-context.ts";
 import * as button from "../button/button.ts";
+import * as loading from "../button/loading.ts";
 import * as slotContent from "../../utils/slot-content.ts";
 
 const tooltip = vue.defineComponent({ setup: (_, { slots }) => () => slots.default?.() });
@@ -29,6 +30,7 @@ const loadComponent = async (filename, modules) => {
 const buttonModules = {
   vue,
   "./button": button,
+  "./loading": loading,
   "../../utils/slot-content": slotContent,
   "../tooltip/Tooltip.vue": { default: tooltip },
 };
@@ -83,7 +85,8 @@ test("disabled link actions drop navigation attributes", async () => {
 test("loading link actions preserve the spinner and cannot navigate", async () => {
   const html = await render({ href: "/billing", loading: true, target: "_blank", rel: "nofollow", download: "bill.pdf", "data-request": "billing" });
   assert.match(html, /^<button /);
-  assert.match(html, / disabled(?:[ >])/);
+  assert.doesNotMatch(html, / disabled(?:[ >])/);
+  assert.match(html, /aria-disabled="true"/);
   assert.match(html, /aria-busy="true"/);
   assert.match(html, /phi-button__spinner/);
   assert.match(html, /data-request="billing"/);

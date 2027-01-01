@@ -200,7 +200,7 @@ const props = [
   { name: "shape", type: '"base" | "square" | "circle"', defaultValue: '"base"', description: "Sets the button shape. Use square or circle for icon-only actions." },
   { name: "icon", type: "Component", defaultValue: "-", description: "Vue component rendered before the button label." },
   { name: "iconProps", type: "Record<string, unknown>", defaultValue: "{}", description: "Props forwarded to the icon component." },
-  { name: "loading", type: "boolean", defaultValue: "false", description: "Shows a loading spinner and disables interaction." },
+  { name: "loading", type: "boolean", defaultValue: "false", description: "Shows a spinner and blocks activation while keeping the button focusable." },
   { name: "disabled", type: "boolean", defaultValue: "false", description: "Disables pointer and keyboard activation." },
   { name: "title", type: "string | number", defaultValue: "-", description: "Shows supporting context in a tooltip and labels a Button without text when no explicit accessible name is present." },
   { name: "type", type: '"button" | "submit" | "reset"', defaultValue: '"button"', description: "Passes the native button type." },
@@ -339,6 +339,11 @@ const props = [
           </div>
 
           <h3 id="loading-state"><a class="docs-section-anchor" href="#loading-state">Loading State</a></h3>
+          <p>
+            A loading button keeps keyboard focus and stays in the tab order, even with <code>disabled</code>.
+            It uses <code>aria-disabled</code> and <code>aria-busy</code> and blocks clicks, keyboard
+            activation, and form submission through the button.
+          </p>
           <div class="docs-component-example">
             <div class="docs-component-preview docs-component-preview--button"><ButtonDocsDemo client:only="vue" variant="loading" /></div>
             <div class="docs-component-example__code"><CodeBlock code={loadingCode} lang="vue" /></div>
@@ -354,8 +359,8 @@ const props = [
           <p>
             Use the <code>title</code> prop to show a tooltip for icon-only, disabled, or loading
             buttons, or whenever extra context helps explain the action. For a Button without text,
-            the title also becomes its accessible label unless <code>aria-label</code> or
-            <code>aria-labelledby</code> is present. For disabled and loading buttons, a distinct
+            the title also becomes its accessible label unless you supply <code>aria-label</code> or <code>aria-labelledby</code>.
+            For disabled and loading buttons, a distinct
             title also supplies an accessible description unless you provide one.
           </p>
           <div class="docs-component-example">

@@ -16,8 +16,8 @@
   color: inherit;
 }
 
-.phi-button.phi-banner-action--secondary:hover:not(:disabled),
-.phi-button.phi-banner-action--ghost:hover:not(:disabled) {
+.phi-button.phi-banner-action--secondary:hover:not(:disabled, .phi-button--loading),
+.phi-button.phi-banner-action--ghost:hover:not(:disabled, .phi-button--loading) {
   background: color-mix(in oklch, var(--phi-banner-action-accent) 10%, transparent);
   color: inherit;
 }

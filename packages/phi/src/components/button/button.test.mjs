@@ -2,6 +2,23 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { disabledTitleAttrs } from "./button.ts";
+import { loadingButtonAttrs } from "./loading.ts";
+
+test("loading filters activation listeners including Vue modifiers but keeps focus and hover", () => {
+  const listener = () => {};
+  const blocked = [
+    "onClick", "onClickOnceCapture", "onPointerdown", "onMousedownPassive",
+    "onKeydown", "onKeyup", "onKeypress", "onPointerup", "onMouseup", "onDblclick",
+  ];
+  const attrs = loadingButtonAttrs({
+    ...Object.fromEntries(blocked.map((key) => [key, listener])),
+    onFocus: listener, onPointerenter: listener, "aria-describedby": "help",
+  });
+  for (const key of blocked) assert.notEqual(attrs[key], listener, key);
+  assert.equal(attrs.onFocus, listener);
+  assert.equal(attrs.onPointerenter, listener);
+  assert.equal(attrs["aria-describedby"], "help");
+});
 
 test("disabled titles preserve names and descriptions without repeating visible text", () => {
   const label = [{ children: "Publish" }];

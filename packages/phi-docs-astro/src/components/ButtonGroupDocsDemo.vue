@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from "vue";
 import { Button, LinkButton } from "@dicehub/phi/components/button";
 import { ButtonGroup } from "@dicehub/phi/components/button-group";
 import {
@@ -24,6 +25,12 @@ const disabledActions = [
   { label: "Delete", variant: "destructive", option: "Delete permanently" },
 ] as const;
 
+const deploying = ref(false);
+function deploy() {
+  deploying.value = true;
+  setTimeout(() => { deploying.value = false; }, 2000);
+}
+
 withDefaults(
   defineProps<{
     variant?: DemoVariant;
@@ -37,10 +44,15 @@ withDefaults(
 <template>
   <div class="button-group-demo" :data-variant="variant">
     <ButtonGroup v-if="variant === 'preview' || variant === 'split-button'" aria-label="Deploy">
-      <Button variant="primary">Deploy</Button>
+      <Button
+        variant="primary"
+        :loading="deploying"
+        :disabled="deploying"
+        @click="variant === 'split-button' && deploy()"
+      >Deploy</Button>
       <DropdownMenu v-if="variant === 'split-button'">
         <DropdownMenuTrigger>
-          <Button :icon="PhCaretDown" aria-label="More deploy options" shape="square" variant="primary" />
+          <Button :disabled="deploying" :icon="PhCaretDown" aria-label="More deploy options" shape="square" variant="primary" />
         </DropdownMenuTrigger>
         <DropdownMenuContent>
           <DropdownMenuItem value="staging">Deploy to staging</DropdownMenuItem>

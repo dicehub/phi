@@ -84,9 +84,12 @@ test.describe("Button", () => {
       await expect(iconOnly.locator(".phi-button--square")).toHaveCount(1);
       await expect(iconOnly.locator(".phi-button--circle")).toHaveCount(1);
       await expect(loading).toBeDisabled();
+      await expect(loading).not.toHaveAttribute("disabled");
+      await expect(loading).toHaveAttribute("aria-disabled", "true");
       await expect(loading).toHaveAttribute("aria-busy", "true");
       await expect(loading.locator(".phi-button__spinner")).toBeVisible();
       await expect(disabled).toBeDisabled();
+      await expect(disabled).toHaveJSProperty("disabled", true);
       await expect(disabled).toHaveCSS("user-select", "none");
       await expect(links).toHaveCount(2);
       await expect(links.first()).toHaveCSS("user-select", "text");
@@ -105,6 +108,31 @@ test.describe("Button", () => {
     });
   });
 
+  test("keeps a loading submit button in the tab order without submitting its form", async ({ page }) => {
+    const loading = page.getByRole("button", { name: "Loading...", exact: true });
+    // Associate the live example with a form without moving the Vue element.
+    await loading.evaluate((button: HTMLButtonElement) => {
+      const form = document.createElement("form");
+      form.id = "loading-form";
+      form.append(document.createElement("input"));
+      form.onsubmit = (event) => {
+        event.preventDefault();
+        form.dataset.submitted = "true";
+      };
+      button.before(form);
+      button.type = "submit";
+      button.setAttribute("form", form.id);
+    });
+    const input = page.locator("#loading-form input");
+    await input.press("Enter");
+    await page.keyboard.press("Tab");
+    await expect(loading).toBeFocused();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Space");
+    await loading.click({ force: true });
+    await expect(page.locator("#loading-form")).not.toHaveAttribute("data-submitted");
+  });
+
   test("shows title tooltips for enabled, disabled, and loading buttons", async ({ page }) => {
     const titleExample = page.locator("#title ~ .docs-component-example").first();
     const enabled = titleExample.getByRole("button", { name: "Create Worker" });
@@ -113,7 +141,6 @@ test.describe("Button", () => {
     const disabled = titleExample.getByRole("button", { name: "Restricted action" });
     const loading = titleExample.getByRole("button", { name: "Creating..." });
     const disabledTrigger = disabled.locator("..");
-    const loadingTrigger = loading.locator("..");
 
     await expect(enabled).not.toHaveAttribute("title");
     await expect(iconOnly).toHaveAttribute("aria-label", "Add item");
@@ -125,11 +152,10 @@ test.describe("Button", () => {
     await expect(loading).toBeDisabled();
     await expect(loading).toHaveAttribute("aria-busy", "true");
     await expect(disabledTrigger).toHaveClass(/phi-button-tooltip-trigger/);
-    await expect(loadingTrigger).toHaveClass(/phi-button-tooltip-trigger/);
+    await expect(loading).toHaveAttribute("aria-disabled", "true");
     await expect(disabledTrigger).toHaveAttribute("tabindex", "0");
-    await expect(loadingTrigger).toHaveAttribute("tabindex", "0");
     await expect(disabledTrigger).not.toHaveAttribute("disabled");
-    await expect(loadingTrigger).not.toHaveAttribute("disabled");
+    await expect(loading).not.toHaveAttribute("disabled");
 
     const disabledBox = await disabled.boundingBox();
     const disabledTriggerBox = await disabledTrigger.boundingBox();
@@ -149,7 +175,10 @@ test.describe("Button", () => {
       "You need edit access to create a Worker",
     );
     await disabledTrigger.evaluate((element) => element.blur());
-    await expectTitleTooltip(page, loadingTrigger, "Worker creation is in progress");
+    await expectTitleTooltip(page, loading, "Worker creation is in progress");
+    await loading.focus();
+    await expect(loading).toBeFocused();
+    await expect(loading).toHaveAttribute("aria-describedby", /^tooltip:/);
   });
 
   test("shows title tooltips for enabled and disabled link buttons", async ({ page }) => {
