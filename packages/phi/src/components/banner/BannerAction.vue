@@ -46,7 +46,7 @@ const anchorOnlyAttrs = new Set([
   "download", "href", "hrefLang", "hreflang", "media", "ping",
   "referrerPolicy", "referrerpolicy", "rel", "target",
 ]);
-// Loading links use Button's spinner and native disabled state. Like disabled
+// Loading links use Button's spinner and focusable loading state. Like disabled
 // LinkButton, they must not retain navigation attributes or action handlers.
 const actionAttrs = () => props.href !== undefined && props.loading
   ? Object.fromEntries(Object.entries(attrs).filter(([key]) => !key.startsWith("on") && !anchorOnlyAttrs.has(key)))

@@ -30,7 +30,7 @@ const slots = useSlots();
 const toolbar = useToolbarContext();
 const resolvedSize = computed(() => toolbar?.size.value ?? TOOLBAR_DEFAULT_SIZE);
 const resolvedShape = computed(() => props.shape ?? (!slots.default && props.icon ? "square" : "base"));
-const nativeDisabled = computed(() => props.loading || (props.disabled && !props.focusableWhenDisabled));
+const nativeDisabled = computed(() => props.disabled && !props.focusableWhenDisabled);
 const ariaDisabled = computed(() =>
   props.disabled && props.focusableWhenDisabled ? "true" : (attrs["aria-disabled"] as string | undefined),
 );

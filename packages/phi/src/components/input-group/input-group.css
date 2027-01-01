@@ -226,7 +226,7 @@
   color: var(--phi-subtle, #6c7480);
 }
 
-.phi-input-group-button.phi-button:hover:not(:disabled),
+.phi-input-group-button.phi-button:hover:not(:disabled, .phi-button--loading),
 .phi-input-group-button.phi-button:focus-visible {
   color: var(--phi-default, #17191f);
 }

@@ -8,6 +8,7 @@ import { compileScript, parse } from "vue/compiler-sfc";
 import * as breadcrumbs from "./breadcrumbs.ts";
 import * as locale from "../../utils/locale-provider.ts";
 import * as button from "../button/button.ts";
+import * as loading from "../button/loading.ts";
 import * as slotContent from "../../utils/slot-content.ts";
 
 const load = async (filename, modules) => {
@@ -31,7 +32,7 @@ const Tooltip = vue.defineComponent({
   setup: (props, { slots }) => () => vue.h("div", { "data-tooltip": props.content }, slots.default?.()),
 });
 const Button = await load("../button/Button.vue", {
-  vue, "./button": button, "../../utils/slot-content": slotContent,
+  vue, "./button": button, "./loading": loading, "../../utils/slot-content": slotContent,
   "../tooltip/Tooltip.vue": { default: Tooltip },
 });
 const Breadcrumbs = await load("./Breadcrumbs.vue", {

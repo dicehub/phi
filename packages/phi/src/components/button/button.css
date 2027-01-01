@@ -110,7 +110,7 @@
   border-radius: 999px;
 }
 
-.phi-button:hover:not(:disabled) {
+.phi-button:hover:not(:disabled, .phi-button--loading) {
   background: var(--phi-tint, #f4f6f9);
 }
 
@@ -119,10 +119,6 @@
   box-shadow:
     0 0 0 1px var(--phi-focus, rgba(76, 99, 255, 0.75)),
     0 0 0 4px var(--phi-focus-soft, rgba(76, 99, 255, 0.16));
-}
-
-.phi-button:disabled {
-  cursor: not-allowed;
 }
 
 .phi-button-tooltip-trigger {
@@ -164,7 +160,7 @@
   color: var(--phi-default, #17191f);
 }
 
-.phi-button--secondary:hover:not(:disabled) {
+.phi-button--secondary:hover:not(:disabled, .phi-button--loading) {
   background: var(--phi-tint, #f4f6f9);
 }
 
@@ -174,7 +170,7 @@
   color: var(--phi-default, #17191f);
 }
 
-.phi-button--ghost:hover:not(:disabled) {
+.phi-button--ghost:hover:not(:disabled, .phi-button--loading) {
   background: var(--phi-tint, #f4f6f9);
 }
 
@@ -220,15 +216,15 @@
   z-index: 1;
 }
 
-.phi-button--primary:hover:not(:disabled),
-.phi-button--destructive:hover:not(:disabled) {
+.phi-button--primary:hover:not(:disabled, .phi-button--loading),
+.phi-button--destructive:hover:not(:disabled, .phi-button--loading) {
   --phi-button-emphasis-gradient-start: var(--phi-button-emphasis-bg);
 
   background: var(--phi-button-emphasis-bg);
 }
 
-.phi-button--primary:active:not(:disabled),
-.phi-button--destructive:active:not(:disabled) {
+.phi-button--primary:active:not(:disabled, .phi-button--loading),
+.phi-button--destructive:active:not(:disabled, .phi-button--loading) {
   box-shadow: 0 0 0 1px var(--phi-button-emphasis-ring);
 }
 
@@ -245,7 +241,7 @@
   color: var(--phi-danger, #dc2626);
 }
 
-.phi-button--secondary-destructive:hover:not(:disabled) {
+.phi-button--secondary-destructive:hover:not(:disabled, .phi-button--loading) {
   background: var(--phi-tint, #f4f6f9);
 }
 
@@ -255,17 +251,14 @@
   color: var(--phi-default, #17191f);
 }
 
-.phi-button--outline:hover:not(:disabled) {
+.phi-button--outline:hover:not(:disabled, .phi-button--loading) {
   background: var(--phi-tint, #f4f6f9);
 }
 
 .phi-button--loading,
 .phi-button:disabled {
+  cursor: not-allowed;
   opacity: 0.62;
-}
-
-.phi-button--loading {
-  pointer-events: none;
 }
 
 .phi-link-button {

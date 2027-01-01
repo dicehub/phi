@@ -16,6 +16,7 @@ import { PhCaretDown } from "@phosphor-icons/vue";
 </template>`;
 
 export const buttonGroupUsageCode = `<script setup>
+import { ref } from "vue";
 import { Button } from "@dicehub/phi/components/button";
 import { ButtonGroup } from "@dicehub/phi/components/button-group";
 import {
@@ -25,18 +26,25 @@ import {
   DropdownMenuTrigger,
 } from "@dicehub/phi/components/dropdown";
 import { PhCaretDown } from "@phosphor-icons/vue";
+
+const deploying = ref(false);
+function deploy() {
+  deploying.value = true;
+  setTimeout(() => { deploying.value = false; }, 2000);
+}
 </script>
 
 <template>
   <ButtonGroup aria-label="Deploy">
-    <Button variant="primary">Deploy</Button>
+    <Button variant="primary" :loading="deploying" :disabled="deploying" @click="deploy">Deploy</Button>
     <DropdownMenu>
       <DropdownMenuTrigger>
-        <Button :icon="PhCaretDown" aria-label="More deploy options" shape="square" variant="primary" />
+        <Button :disabled="deploying" :icon="PhCaretDown" aria-label="More deploy options" shape="square" variant="primary" />
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuItem value="staging">Deploy to staging</DropdownMenuItem>
         <DropdownMenuItem value="production">Deploy to production</DropdownMenuItem>
+        <DropdownMenuItem value="rollback">Roll back the last release</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   </ButtonGroup>
@@ -132,7 +140,13 @@ import { PhCaretDown } from "@phosphor-icons/vue";
 </template>`;
 
 export const buttonGroupExamples = [
-  { id: "split-button", title: "Split Button", variant: "split-button", code: buttonGroupUsageCode },
+  {
+    id: "split-button",
+    title: "Split Button",
+    variant: "split-button",
+    description: "Disable the menu trigger while the primary action is loading. Try Deploy to see how the button keeps focus while the menu is unavailable.",
+    code: buttonGroupUsageCode,
+  },
   {
     id: "mixed-controls",
     title: "Mixed Controls",
@@ -144,7 +158,7 @@ export const buttonGroupExamples = [
     id: "disabled-split-button",
     title: "Disabled Split Button",
     variant: "disabled-split",
-    description: "When all actions are unavailable, disable both the main button and the menu trigger. Keep the trigger enabled if users can still choose an alternate action.",
+    description: "Disable the trigger when all actions are unavailable. If an alternate action is available, keep the trigger enabled unless the primary action is loading.",
     code: disabledSplitCode,
   },
   {

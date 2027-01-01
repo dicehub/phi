@@ -435,7 +435,7 @@ const actionProps = [
           </div>
 
           <h3>With Link Actions</h3>
-          <p>Pass <code>href</code> to render an action as a native link through Phi <code>LinkButton</code>. It retains the banner accent and size. Use <code>external</code> to open a new tab. Disabled and loading link actions render disabled buttons, so they cannot navigate.</p>
+          <p>Pass <code>href</code> to render an action as a native link through Phi <code>LinkButton</code>. It retains the banner accent and size. Use <code>external</code> to open a new tab. Disabled and loading link actions render buttons without a destination. Loading buttons stay in the tab order.</p>
           <div class="docs-component-example">
             <div class="docs-component-preview">
               <BannerDocsDemo client:only="vue" variant="links" />

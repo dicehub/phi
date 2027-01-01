@@ -45,6 +45,34 @@ test("joins labelled controls and preserves native keyboard focus", async ({ pag
   });
 });
 
+test("keeps focus and blocks the split menu until the primary action finishes", async ({ page }) => {
+  await page.goto("/docs/components/button-group#usage");
+  const group = page.locator("#usage .phi-button-group");
+  const primary = group.getByRole("button", { name: "Deploy", exact: true });
+  const trigger = group.getByRole("button", { name: "More deploy options" });
+  await primary.focus();
+  await page.clock.install({ time: new Date("2026-01-01T10:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-01-01T10:01:00Z"));
+  await page.keyboard.press("Enter");
+  await expect(primary).toHaveAttribute("aria-busy", "true");
+  await expect(primary).toBeFocused();
+  await expect(primary).toHaveAttribute("aria-disabled", "true");
+  await expect(primary).not.toHaveAttribute("disabled");
+  await expect(trigger).toHaveJSProperty("disabled", true);
+  await page.clock.fastForward(2000);
+  await expect(primary).not.toHaveAttribute("aria-busy");
+  await expect(primary).not.toHaveAttribute("aria-disabled");
+  await expect(primary).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(trigger).toHaveJSProperty("disabled", true);
+  await trigger.click({ force: true });
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await page.clock.fastForward(2000);
+  await page.clock.resume();
+  await trigger.click();
+  await expect(page.getByRole("menuitem", { name: "Deploy to staging" })).toBeVisible();
+});
+
 test("keeps a single seam between disabled split actions in both directions", async ({ page }) => {
   await page.goto("/docs/components/button-group#disabled-split-button");
 
